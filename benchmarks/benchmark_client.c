@@ -11,7 +11,7 @@
 #include <sys/resource.h>
 #include <time.h>
 
-#define SERVER_URL "opc.tcp://127.0.0.1:4870"
+#define SERVER_URL "opc.tcp://127.0.0.1:15870"
 #define TEMPERATURE_NODE_ID "Motor1.Temperature"
 #define PAYLOAD_NODE_ID "Benchmark.Payload"
 
@@ -334,3 +334,4 @@ cleanup:
     UA_ByteString_clear(&serverCertificate);
     return exitCode;
 }
+

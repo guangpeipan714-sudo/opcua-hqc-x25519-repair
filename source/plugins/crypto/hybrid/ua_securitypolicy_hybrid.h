@@ -68,6 +68,18 @@ UA_Boolean
 UA_HybridSecurityPolicy_isHybrid(const UA_SecurityPolicy *policy);
 
 UA_StatusCode
+UA_HybridSecurityPolicy_checkServerCertificateFormatAndUsage(
+    const UA_ByteString *certificateChain);
+
+UA_StatusCode
+UA_HybridSecurityPolicy_checkClientCertificateFormatAndUsage(
+    const UA_ByteString *certificateChain);
+
+UA_StatusCode
+UA_HybridSecurityPolicy_verifyApplicationUri(const UA_ByteString *certificateChain,
+                                             const UA_String *expectedUri);
+
+UA_StatusCode
 UA_HybridSecurityPolicy_prepareClientNonce(
     void *channelContext, const UA_ByteString *originalClientNonce,
     UA_ByteString *clientNonceEnvelope);

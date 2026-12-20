@@ -8,8 +8,10 @@
 #include <string.h>
 
 #ifndef BENCHMARK_PORT
-#define BENCHMARK_PORT 4870
+#define BENCHMARK_PORT 15870
 #endif
+#define BENCHMARK_STRINGIFY_IMPL(x) #x
+#define BENCHMARK_STRINGIFY(x) BENCHMARK_STRINGIFY_IMPL(x)
 #define TEMPERATURE_NODE_ID "Motor1.Temperature"
 #define PAYLOAD_NODE_ID "Benchmark.Payload"
 
@@ -98,11 +100,20 @@ main(void) {
     if(result != UA_STATUSCODE_GOOD)
         goto configError;
     config.logging = &logger;
-    UA_String loopbackUrl = UA_STRING("opc.tcp://127.0.0.1:4870");
-    UA_String_clear(&config.serverUrls[0]);
-    result = UA_String_copy(&loopbackUrl, &config.serverUrls[0]);
+
+    /* Limit the benchmark service to the measurement host. */
+    UA_String listenUrl = UA_STRING(
+        "opc.tcp://127.0.0.1:" BENCHMARK_STRINGIFY(BENCHMARK_PORT));
+    UA_Array_delete(config.serverUrls, config.serverUrlsSize,
+                    &UA_TYPES[UA_TYPES_STRING]);
+    config.serverUrls = NULL;
+    config.serverUrlsSize = 0;
+    result = UA_Array_copy(&listenUrl, 1, (void**)&config.serverUrls,
+                           &UA_TYPES[UA_TYPES_STRING]);
     if(result != UA_STATUSCODE_GOOD)
         goto configError;
+    config.serverUrlsSize = 1;
+
     /* Explicit trust for both channel and Session peer verification. */
     result = UA_CertificateVerification_Trustlist(&config.secureChannelPKI,
         &clientCertificate, 1, NULL, 0, NULL, 0);
@@ -174,3 +185,4 @@ cleanup:
     UA_ByteString_clear(&privateKey);
     return exitCode;
 }
+

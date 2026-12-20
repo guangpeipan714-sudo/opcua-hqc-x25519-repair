@@ -1,0 +1,231 @@
+{
+  "proverif": "2.05",
+  "tool_sha256": "702273912616a46919d5a2ecd0c5465cffdea9ff66296171d44d01d1700b8894",
+  "setting": "set preciseActions = trueWithoutArgsInNames.",
+  "time_limit_s": 125,
+  "working_set_limit_MiB": 2800,
+  "queries": [
+    {
+      "id": "Q01",
+      "base": "models/repair_normal_Q01.pv",
+      "original_sha256": "460e6e92cbdd68c8fb99b8b4574c6ce5d4f5621a54a71df2a19fe50ac0c799f4",
+      "model_sha256": "d9f14f47ee5a0dd9a19a0de58423971d2b2496772f02561a8789585506c1ba0e",
+      "log_sha256": "908573debae767848290ca3043e0db491710b0cbbc048c46c541e0644b362926",
+      "seconds": 9.656,
+      "peak_bytes": 355135488,
+      "exit_code": 0,
+      "result": [
+        "RESULT not (event(SecretMS(k)) && attacker_bitstring(k)) is true."
+      ]
+    },
+    {
+      "id": "Q02",
+      "base": "models/repair_normal_Q02.pv",
+      "original_sha256": "6f47135b179e00e99a2806343c02fbd7b5d9ef738ccd2c566a3008e83c952141",
+      "model_sha256": "6bfb8ab67ba08d0e2a57fe18e516935a8eae150e77e5d70c563ad4682d9080b8",
+      "log_sha256": "6dc07a52afe041845abedbc93cd4d1c2df3320eba26915e4d6f23183236fa201",
+      "seconds": 9.859,
+      "peak_bytes": 361172992,
+      "exit_code": 0,
+      "result": [
+        "RESULT not (event(SecretCSig(k)) && attacker_bitstring(k)) is true."
+      ]
+    },
+    {
+      "id": "Q03",
+      "base": "models/repair_normal_Q03.pv",
+      "original_sha256": "4c81ddf4a10a5cbe331fab31377e56203f23a5eda948dbb1a2f4885a6f86a77b",
+      "model_sha256": "728398094bdf4bc6870b8d5a1e4bdd4e9cf37c028c2df4338f1ea7707f28531f",
+      "log_sha256": "4d1ffbf3be814ece6a5564240ef84b36be07c1bfabe655a636d5c3dfcdcc7784",
+      "seconds": 9.922,
+      "peak_bytes": 362115072,
+      "exit_code": 0,
+      "result": [
+        "RESULT not (event(SecretCEnc(k)) && attacker_bitstring(k)) is true."
+      ]
+    },
+    {
+      "id": "Q04",
+      "base": "models/repair_normal_Q04.pv",
+      "original_sha256": "9b9896f2af948a73fd9bbacb067edd77655d8f8d5d58cdb3e5ac36110f9581d6",
+      "model_sha256": "67b08d047feeadbeaf00d70e51648fb4cf8291146e9a4a05277e2b810b804592",
+      "log_sha256": "c4c4b19ed12083720216ce134288d74fa5d2d8cd56b5239dc290cb6c4c691d42",
+      "seconds": 9.922,
+      "peak_bytes": 356372480,
+      "exit_code": 0,
+      "result": [
+        "RESULT not (event(SecretSSig(k)) && attacker_bitstring(k)) is true."
+      ]
+    },
+    {
+      "id": "Q05",
+      "base": "models/repair_normal_Q05.pv",
+      "original_sha256": "3a0ca975099ce5a780f3e3ccd411a568abb6a1e5cc36b721d7a432eb4c7367e0",
+      "model_sha256": "38e51a675c75ba6ea90857e42eca2a689efb08e6ef411f6320e0e9ddcd07192a",
+      "log_sha256": "fab6402640d57ae27f0ac7721b7a0a7dd5edb1bb4ace3edf53b506b5e39f85f9",
+      "seconds": 9.937,
+      "peak_bytes": 364732416,
+      "exit_code": 0,
+      "result": [
+        "RESULT not (event(SecretSEnc(k)) && attacker_bitstring(k)) is true."
+      ]
+    },
+    {
+      "id": "Q06",
+      "base": "models/repair_normal_Q06.pv",
+      "original_sha256": "26600b385341ec971d6e7a1307ec9b7d062f4528056d1bc089e3a6df9aafd5e0",
+      "model_sha256": "88f9c5905de75d581a75b245c299a065eeb3a3dee5d8aeabb6ff38de95948ca6",
+      "log_sha256": "5149cac422707d733f655c90fd3d70e6bfa3f2632526648d107c29d2f796ae05",
+      "seconds": 9.657,
+      "peak_bytes": 335966208,
+      "exit_code": 0,
+      "result": [
+        "RESULT event(ServerRequest(c,s,q_4)) ==> event(ClientStart(c,s,q_4)) is true."
+      ]
+    },
+    {
+      "id": "Q07",
+      "base": "models/repair_normal_Q07.pv",
+      "original_sha256": "f7119ba55e7f9c6c9849ac73836285e03146de293f1146b5bbfda7b6f3adb387",
+      "model_sha256": "b142649fdb90876a21054056bb3c0a8282f59e1190a1a6ec77084391278c04ac",
+      "log_sha256": "8b6817ef7390a6ef48c851cc91f38b812a8ebf3e4465845c686c2f0b4bd8b535",
+      "seconds": 50.969,
+      "peak_bytes": 1211641856,
+      "exit_code": 0,
+      "result": [
+        "RESULT event(ClientResponse(c,s,r_4)) ==> event(ServerResponse(c,s,r_4)) is true."
+      ]
+    },
+    {
+      "id": "Q08",
+      "base": "models/repair_normal_Q08.pv",
+      "original_sha256": "753e5abad6e2c6597f6b54eab4f62fbee674527d920d85245b21ab607de88f75",
+      "model_sha256": "afdf230acee226aa6ffd50de227d35d42cf8e807a7cf1f7cac1eaf3d0e9127c6",
+      "log_sha256": "df6183a04e2c3a39a6b867b0eec5776d70636cf1c173003373606bd23e793195",
+      "seconds": 9.297,
+      "peak_bytes": 328867840,
+      "exit_code": 0,
+      "result": [
+        "RESULT inj-event(ServerRequest(c,s,q_4)) ==> inj-event(ClientStart(c,s,q_4)) cannot be proved.",
+        "RESULT (but event(ServerRequest(c,s,q_4)) ==> event(ClientStart(c,s,q_4)) is true.)"
+      ]
+    },
+    {
+      "id": "Q09",
+      "base": "models/repair_normal_Q09.pv",
+      "original_sha256": "6b95cb7f121bc453cccf513472456bf1560410b14bcc0be7c2d64641852d96cb",
+      "model_sha256": "a079b0504655def84aa93dd7b9ee1c0cf983ffd210135774c3f4d122e02bbcc1",
+      "log_sha256": "5721c613e7e2231e6681930ce6139b0df67124f9218b4be03b500a5bf08b373f",
+      "seconds": 52.282,
+      "peak_bytes": 1268318208,
+      "exit_code": 0,
+      "result": [
+        "RESULT event(ClientKey(c,s,q_4,r_4,k)) ==> event(ServerKey(c,s,q_4,r_4,k)) is true."
+      ]
+    },
+    {
+      "id": "Q10",
+      "base": "models/repair_normal_Q10.pv",
+      "original_sha256": "49ccaad47b055959d42d4d56c7c0c90cf512f0fecdb4d77dffc6f94455cdd88a",
+      "model_sha256": "536b2207ae3a6f4fbfd0e8648fccad2aa628af9bfb31df53d7db6ea03c335f98",
+      "log_sha256": "10b890cc43ba5cbbda403447dd038f6dfb1cfcdb44b7400bf4f0c88a49f2b21e",
+      "seconds": 8.844,
+      "peak_bytes": 315162624,
+      "exit_code": 0,
+      "result": [
+        "RESULT not event(DirectionCollision) is true."
+      ]
+    },
+    {
+      "id": "Q11",
+      "base": "models/repair_normal_Q11.pv",
+      "original_sha256": "aa894b5aab53f5a670a105c4086aab7ee9a2e8f87879200e1ef81ef632ce9295",
+      "model_sha256": "ea76a8a49910f61b94196f9e6c600c10650439ae6d7b73a3f3faf72ed7c9f102",
+      "log_sha256": "74591b1c5172e57f39cb4006724471b3aa78eae0fa9154c8f128a60a527cfb59",
+      "seconds": 9.0,
+      "peak_bytes": 310206464,
+      "exit_code": 0,
+      "result": [
+        "RESULT not event(GenerationCollision) is true."
+      ]
+    },
+    {
+      "id": "Q12",
+      "base": "models/repair_normal_Q12.pv",
+      "original_sha256": "fcdcce5bcee3be6417312ab37fe6d4a0c52d3de0c964a9176cb99c239ad44e34",
+      "model_sha256": "f88986a99676a8c3b5187593c0e88a5fc28dc236d2e461a2ec632ad957bd1cbc",
+      "log_sha256": "88b51c661cf8040cf6e80f8c8d4ff6d86903dbe29ce3718d847f34a38332845c",
+      "seconds": 9.172,
+      "peak_bytes": 314732544,
+      "exit_code": 0,
+      "result": [
+        "RESULT not attacker_bitstring(clientPayload[]) is true."
+      ]
+    },
+    {
+      "id": "Q13",
+      "base": "models/repair_normal_Q13.pv",
+      "original_sha256": "603a592d2a67b7d083be8f0a12d7aa5e2707a5e5a0cd865822d2e2d0e65b196c",
+      "model_sha256": "cce66063d2824c6ee087b0b44efcc32754c97c82ae19fd65c37939b0564780d0",
+      "log_sha256": "a60ac277578dcf0d773767633592da0c8ad9235678182b09773c38ffe080f743",
+      "seconds": 9.703,
+      "peak_bytes": 314437632,
+      "exit_code": 0,
+      "result": [
+        "RESULT not attacker_bitstring(serverPayload[]) is true."
+      ]
+    },
+    {
+      "id": "Q14",
+      "base": "models/repair_normal_Q14.pv",
+      "original_sha256": "ef467d84ce1a9eddf4249fa309f901125c9920643d637d1546a5d0d83f7978be",
+      "model_sha256": "273448ee9903b8903810a198b16a5ec2e5104cbde00e4eabe0084a5d71214e61",
+      "log_sha256": "0bf09013e4acf7c65eda82af9e283e4569e9e5294a14277d7462341a53700bfb",
+      "seconds": 9.406,
+      "peak_bytes": 337981440,
+      "exit_code": 0,
+      "result": [
+        "RESULT event(DataAcceptS(x_4,m_4)) ==> event(DataSentC(x_4,m_4)) is true."
+      ]
+    },
+    {
+      "id": "Q15",
+      "base": "models/repair_normal_Q15.pv",
+      "original_sha256": "ac4685849f7dbb24e803c775d81c27afd039eb580fb7b1e74bb9e11766efbd74",
+      "model_sha256": "3ebae82e6710c8c9eafbb37683a0dddb3675cfe5663c66678feb383ac4754156",
+      "log_sha256": "a2f51272017acdfbc902a18ceae67bc2b27148f8b671b52b82c4b86d4e19d071",
+      "seconds": 10.5,
+      "peak_bytes": 387940352,
+      "exit_code": 0,
+      "result": [
+        "RESULT event(DataAcceptC(x_4,m_4)) ==> event(DataSentS(x_4,m_4)) is true."
+      ]
+    },
+    {
+      "id": "Q16",
+      "base": "models/repair_normal_Q16.pv",
+      "original_sha256": "3ae18ac9eaa744662e9b1ccb59469955977b2bc35ffdfcfec09cc6df4a1b2793",
+      "model_sha256": "174558ba7fc934e130c85e75159faa2c83768f5ffa29841e897968bb25950cfd",
+      "log_sha256": "2afad2dcf32232a156cf65ac62a4fb2aab3a896d1269d8ba8f2658fa4996f9d4",
+      "seconds": 8.672,
+      "peak_bytes": 308039680,
+      "exit_code": 0,
+      "result": [
+        "RESULT not event(ClientRenewed) is false."
+      ]
+    },
+    {
+      "id": "Q17",
+      "base": "models/repair_normal_Q17.pv",
+      "original_sha256": "692dbc66e5fe7192a8360de7b6e7b39a4fe7bd8258c6622c4f95a0ea349f8dcf",
+      "model_sha256": "a41026391eabdc9756559a632923c39dbdd12efa8e8e20fc9de041861a224087",
+      "log_sha256": "f299f5fa2083ae12e4e1352d8bdc97e96ce46760add9d09a5a039c14ae31956f",
+      "seconds": 8.531,
+      "peak_bytes": 312836096,
+      "exit_code": 0,
+      "result": [
+        "RESULT not event(ServerRenewed) is false."
+      ]
+    }
+  ]
+}

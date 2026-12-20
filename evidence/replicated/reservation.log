@@ -1,0 +1,7 @@
+State(seen=False, lock='free', pending=0, accepted=0) miss under lock State(seen=False, lock='miss', pending=0, accepted=0)
+State(seen=False, lock='miss', pending=0, accepted=0) insert State(seen=True, lock='inserted', pending=1, accepted=0)
+State(seen=True, lock='inserted', pending=1, accepted=0) unlock State(seen=True, lock='free', pending=1, accepted=0)
+State(seen=True, lock='inserted', pending=1, accepted=0) ServerRequest State(seen=True, lock='inserted', pending=0, accepted=1)
+State(seen=True, lock='free', pending=1, accepted=0) ServerRequest State(seen=True, lock='free', pending=0, accepted=1)
+State(seen=True, lock='inserted', pending=0, accepted=1) unlock State(seen=True, lock='free', pending=0, accepted=1)
+states=6 edges=6 max_acceptances=1

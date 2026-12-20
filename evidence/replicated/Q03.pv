@@ -1,0 +1,228 @@
+(* Final Repair, normal scenario. Derived from the complete corrected V2
+   model after verifying the frozen final Repair source and query declarations.
+   One ISSUE and one RENEW per connection, with unbounded connections and a
+   public network. Structured envelopes, fixed certified identities and ideal
+   primitives. The trusted replay store persists across connections. Public
+   MSG ChannelId and TokenId must match the modeled receiving token before
+   decryption. Old-token overlap, time and OS/storage failures are outside
+   the model. See SOURCE_MODEL_REVIEW.md and model_manifest.json. *)
+set traceDisplay = short.
+set ignoreTypes = false.
+set preciseActions = trueWithoutArgsInNames.
+free net: channel.
+type rsask.
+type rsapk.
+fun rpk(rsask): rsapk.
+fun rsaenc(bitstring,rsapk,bitstring): bitstring.
+reduc forall m:bitstring,k:rsask,r:bitstring; rsadec(rsaenc(m,rpk(k),r),k)=m.
+fun sig(bitstring,rsask):bitstring.
+reduc forall m:bitstring,k:rsask; verify(sig(m,k),rpk(k))=m.
+type hsk.
+type hpk.
+fun hp(hsk):hpk.
+fun hct(hpk,bitstring):bitstring.
+fun hss(hpk,bitstring):bitstring.
+(* Total symbolic decapsulation: a mismatched ciphertext is an opaque hdec term,
+   not a failing destructor. This retains an implicit-rejection success path. *)
+fun hdec(bitstring,hsk):bitstring.
+equation forall k:hsk,r:bitstring; hdec(hct(hp(k),r),k)=hss(hp(k),r).
+type scalar.
+type point.
+fun xp(scalar):point.
+fun shared(point,scalar):bitstring.
+equation forall x:scalar,y:scalar; shared(xp(x),y)=shared(xp(y),x).
+(* Fixed tags denote the exact strings/BE32 encodings in protocol_mapping.md. *)
+const uri:bitstring. const reqtag:bitstring. const rsptag:bitstring.
+const issue:bitstring. const renew:bitstring.
+const ridIssue:bitstring. const ridRenew:bitstring. (* Public; repeated across every client connection. *)
+const zero:bitstring. (* channelId zero; generations use nat, not this symbol. *)
+const hopn:bitstring. const v2:bitstring. const alg1:bitstring.
+const clienttype:bitstring. const servertype:bitstring.
+const masterdomain:bitstring. const blockdomain:bitstring. const hctx:bitstring.
+const c2s:bitstring. const s2c:bitstring.
+fun env(bitstring,bitstring,bitstring,bitstring,nat,bitstring,bitstring,point):bitstring [data].
+fun hpbytes(hpk):bitstring [data].
+fun ctx(bitstring,bitstring,bitstring,bitstring,bitstring,nat,bitstring):bitstring [data].
+(* Distinct functions model SHA256/SHAKE domain separation; RSA public-key identities
+   denote the fixed certified peer identity, abstracting canonical DER fingerprints. *)
+fun requestHash(bitstring,rsapk,rsapk,bitstring,bitstring,bitstring,bitstring):bitstring.
+fun replayHash(rsapk,rsapk,bitstring):bitstring.
+fun transcriptHash(bitstring,bitstring,bitstring,nat,bitstring,bitstring,point):bitstring.
+const confirmKeyDomain:bitstring. const confirmTagDomain:bitstring.
+fun shakeConf(bitstring,bitstring,bitstring):bitstring.
+(* Final Repair successful persistent reservation: one private lock token
+   serializes the duplicate check and durable insertion before acceptance.
+   This table is shared by all connections and retained under the trusted,
+   intact and non-rolled-back storage assumption. No separate OS restart,
+   storage error or capacity event is modeled. The unbounded table represents
+   the successful reservation path; Horn approximation may lose negative facts. *)
+free replayLock:channel [private].
+const lockToken:bitstring.
+table durableReplaySeen(bitstring).
+fun shakeMS(bitstring,bitstring,bitstring):bitstring.
+fun shakeKB(bitstring,bitstring,bitstring,bitstring):bitstring.
+fun signing(bitstring):bitstring.
+fun encryption(bitstring):bitstring.
+fun ivfield(bitstring):bitstring.
+(* IVs are deliberately published: no IV secrecy is needed for these goals. *)
+fun cbc(bitstring,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:bitstring,iv:bitstring; uncbc(cbc(m,k,iv),k,iv)=m.
+fun mac(bitstring,bitstring):bitstring.
+free clientPayload:bitstring [private].
+free serverPayload:bitstring [private].
+event SecretMS(bitstring).
+event SecretCSig(bitstring).
+event SecretCEnc(bitstring).
+event SecretSSig(bitstring).
+event SecretSEnc(bitstring).
+event ClientStart(rsapk,rsapk,bitstring).
+event ServerRequest(rsapk,rsapk,bitstring).
+event ServerResponse(rsapk,rsapk,bitstring).
+event ClientResponse(rsapk,rsapk,bitstring).
+event ServerKey(rsapk,rsapk,bitstring,bitstring,bitstring).
+event ClientKey(rsapk,rsapk,bitstring,bitstring,bitstring).
+event DataSentC(bitstring,bitstring).
+event DataAcceptS(bitstring,bitstring).
+event DataSentS(bitstring,bitstring).
+event DataAcceptC(bitstring,bitstring).
+event DirectionCollision().
+event GenerationCollision().
+event ClientRenewed().
+event ServerRenewed().
+event ServerConfirmed(rsapk,rsapk,bitstring,bitstring,bitstring).
+(* Q01-Q05: event-labelled direct secrecy, for either endpoint including bad accepts. *)
+
+
+query k:bitstring; event(SecretCEnc(k)) && attacker(k).
+
+
+(* Q06-Q07: origin authentication; Q08 injectivity; Q09 complete key agreement. *)
+
+
+
+
+(* Q10-Q11: term-level direction and successive-generation key separation. *)
+
+
+(* Q12-Q15: data secrecy and agreement in the ideal CBC+MAC abstraction. *)
+
+
+
+
+(* Q16-Q17 sanity checks: false means a reachable renewal, as desired. *)
+
+
+
+let Monitor(ms:bitstring,x:bitstring)=
+ event SecretMS(ms);
+ let kc=shakeKB(blockdomain,ms,c2s,x) in
+ let ks=shakeKB(blockdomain,ms,s2c,x) in
+ event SecretCSig(signing(kc)); event SecretCEnc(encryption(kc));
+ event SecretSSig(signing(ks)); event SecretSEnc(encryption(ks));
+ out(net,(ivfield(kc),ivfield(ks)));
+ if kc=ks then event DirectionCollision().
+
+let ClientRound(skC:rsask,pkS:rsapk,mode:bitstring,oldid:bitstring,g:nat,
+                rid:bitstring,done:channel)=
+ new nc:bitstring; new hk:hsk; new a:scalar;
+ let ec=env(hopn,v2,alg1,clienttype,g,nc,hpbytes(hp(hk)),xp(a)) in
+ let q=(mode,oldid,rid,ec) in
+ let qhash=requestHash(uri,rpk(skC),pkS,mode,oldid,rid,ec) in
+ let head=(reqtag,uri,rpk(skC),pkS,oldid) in
+ let signq=sig((head,q),skC) in
+ event ClientStart(rpk(skC),pkS,q);
+ new encRand:bitstring;
+ out(net,(head,rsaenc((q,signq),pkS,encRand)));
+ in(net,(hr:bitstring,er:bitstring));
+ let (r:bitstring,sigr:bitstring)=rsadec(er,skC) in
+ let (=hr,=r)=verify(sigr,pkS) in
+ let (id:bitstring,tok:bitstring,=rid,es:bitstring)=r in
+ let (=rsptag,=uri,=pkS,=rpk(skC),=id)=hr in
+ if oldid=zero || oldid=id then
+ let (env(=hopn,=v2,=alg1,=servertype,=g,ns:bitstring,ct:bitstring,bpub:point),=qhash,serverProof:bitstring)=es in
+ (* The one-shot response input and equal RID abstract this round's pending transaction. *)
+ let h=hdec(ct,hk) in let x=shared(bpub,a) in
+ let ms=shakeMS(masterdomain,h,x) in
+ let th=transcriptHash(qhash,id,tok,g,ns,ct,bpub) in
+ let confkey=shakeConf(confirmKeyDomain,ms,th) in
+ if serverProof=mac((confirmTagDomain,th),confkey) then
+ let context=ctx(hctx,nc,ns,id,tok,g,th) in
+ event ClientResponse(rpk(skC),pkS,r);
+ event ClientKey(rpk(skC),pkS,q,r,ms);
+ (out(net,(q,r)) | Monitor(ms,context) | 0 |
+  (let kc=shakeKB(blockdomain,ms,c2s,context) in
+   let ks=shakeKB(blockdomain,ms,s2c,context) in
+   (out(done,(id,kc)) | (event DataSentC(context,clientPayload);
+   let msg=(id,tok,g,clientPayload) in
+   out(net,(context,id,tok,cbc((msg,mac(msg,signing(kc))),encryption(kc),ivfield(kc))));
+   in(net,(=context,=id,=tok,ctmsg:bitstring));
+   let (body:bitstring,tag:bitstring)=uncbc(ctmsg,encryption(ks),ivfield(ks)) in
+   if tag=mac(body,signing(ks)) then
+   let (=id,=tok,=g,m:bitstring)=body in
+   event DataAcceptC(context,m))))).
+
+let ServerRound(skS:rsask,pkC:rsapk,mode:bitstring,expectedid:bitstring,
+                id:bitstring,previousg:nat,done:channel)=
+ in(net,(hq:bitstring,eq:bitstring));
+ let (q:bitstring,sigq:bitstring)=rsadec(eq,skS) in
+ let (=hq,=q)=verify(sigq,pkC) in
+ let (=reqtag,=uri,=pkC,=rpk(skS),=expectedid)=hq in
+ let (=mode,=expectedid,rid:bitstring,ec:bitstring)=q in
+ let env(=hopn,=v2,=alg1,=clienttype,g:nat,nc:bitstring,hpb:bitstring,apub:point)=ec in
+ let hpbytes(hpkC:hpk)=hpb in
+ (* Repair checks g against this connection's previously accepted generation. *)
+ if previousg < g then
+ let qhash=requestHash(uri,pkC,rpk(skS),mode,expectedid,rid,ec) in
+ let replaykey=replayHash(pkC,rpk(skS),ec) in
+ in(replayLock,=lockToken);
+ get durableReplaySeen(=replaykey) in (out(replayLock,lockToken); 0) else
+ insert durableReplaySeen(replaykey);
+ (out(replayLock,lockToken) |
+ event ServerRequest(pkC,rpk(skS),q);
+ new rho:bitstring; new b:scalar; new ns:bitstring; new tok:bitstring;
+ let ct=hct(hpkC,rho) in let h=hss(hpkC,rho) in
+ let x=shared(apub,b) in let ms=shakeMS(masterdomain,h,x) in
+ let th=transcriptHash(qhash,id,tok,g,ns,ct,xp(b)) in
+ let confkey=shakeConf(confirmKeyDomain,ms,th) in
+ let serverProof=mac((confirmTagDomain,th),confkey) in
+ let es=(env(hopn,v2,alg1,servertype,g,ns,ct,xp(b)),qhash,serverProof) in
+ let r=(id,tok,rid,es) in
+ let hr=(rsptag,uri,rpk(skS),pkC,id) in
+ let context=ctx(hctx,nc,ns,id,tok,g,th) in
+ event ServerResponse(pkC,rpk(skS),r);
+ event ServerKey(pkC,rpk(skS),q,r,ms);
+ new encRand:bitstring;
+ out(net,(hr,rsaenc((r,sig((hr,r),skS)),pkC,encRand)));
+ (* Key derivation abstracted per new-token transaction. Old-token overlap excluded. *)
+ (out(net,(q,r)) | Monitor(ms,context) | 0 |
+  (let kc=shakeKB(blockdomain,ms,c2s,context) in
+   let ks=shakeKB(blockdomain,ms,s2c,context) in
+   (out(done,(id,kc,g)) | (in(net,(=context,=id,=tok,ctmsg:bitstring));
+   let (body:bitstring,tag:bitstring)=uncbc(ctmsg,encryption(kc),ivfield(kc)) in
+   if tag=mac(body,signing(kc)) then
+   event ServerConfirmed(pkC,rpk(skS),q,r,ms);
+   let (=id,=tok,=g,m:bitstring)=body in
+   event DataAcceptS(context,m);
+   let msg=(id,tok,g,serverPayload) in
+   event DataSentS(context,serverPayload);
+   out(net,(context,id,tok,cbc((msg,mac(msg,signing(ks))),encryption(ks),ivfield(ks))));
+   0))))) .
+
+let Client(skC:rsask,pkS:rsapk)=
+ new d1:channel;
+ (ClientRound(skC,pkS,issue,zero,1,ridIssue,d1) |
+  (in(d1,(id:bitstring,oldk:bitstring)); new d2:channel;
+   (ClientRound(skC,pkS,renew,id,2,ridRenew,d2) |
+    (in(d2,(id2:bitstring,newk:bitstring)); event ClientRenewed();
+     if oldk=newk then event GenerationCollision())))).
+let Server(skS:rsask,pkC:rsapk)=
+ new id:bitstring; new d1:channel;
+ (ServerRound(skS,pkC,issue,zero,id,0,d1) |
+  (in(d1,(id1:bitstring,oldk:bitstring,previousg:nat)); new d2:channel;
+   (ServerRound(skS,pkC,renew,id,id,previousg,d2) |
+    (in(d2,(id2:bitstring,newk:bitstring,newg:nat)); event ServerRenewed();
+     if oldk=newk then event GenerationCollision())))).
+process
+ new skC:rsask; new skS:rsask;
+ out(net,(rpk(skC),rpk(skS)));
+ (out(replayLock,lockToken) | !Client(skC,rpk(skS)) | !Server(skS,rpk(skC)))

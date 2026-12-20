@@ -3,3 +3,9 @@
 *.sh text eol=lf
 
 source/** -text
+
+# Preserve exact bytes in the measurement and solver manifests.
+evidence/** -text
+extensions/indexed_replay/** -text
+figures/mermaid/** -text
+figures/svg/** -text

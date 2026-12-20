@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="572" viewBox="0 0 1000 572" role="img">
+<title>Transcript binding and persistent replay detection</title>
+<rect width="1000" height="572" fill="#ffffff"/>
+<path id="L_A_Q_0" d="M 246 160 V 188 M 241 182 L 246 190 L 251 182 Z" stroke="#335d89" stroke-width="2.4" stroke-dasharray="0" fill="#335d89"/>
+<path id="L_Q_TH_0" d="M 246 277 V 305 M 241 299 L 246 307 L 251 299 Z" stroke="#335d89" stroke-width="2.4" stroke-dasharray="0" fill="#335d89"/>
+<path id="L_TH_Tag_0" d="M 246 394 V 427 M 241 421 L 246 429 L 251 421 Z" stroke="#335d89" stroke-width="2.4" stroke-dasharray="0" fill="#335d89"/>
+<path id="L_Input_RK_0" d="M 754 160 V 188 M 749 182 L 754 190 L 759 182 Z" stroke="#267870" stroke-width="2.4" stroke-dasharray="0" fill="#267870"/>
+<path id="L_RK_File_0" d="M 754 277 V 305 M 749 299 L 754 307 L 759 299 Z" stroke="#267870" stroke-width="2.4" stroke-dasharray="0" fill="#267870"/>
+<path id="L_File_New_0" d="M 754 394 V 411 M 754 411 H 645 M 645 411 V 427 M 640 421 L 645 429 L 650 421 Z" stroke="#267870" stroke-width="2.4" stroke-dasharray="0" fill="#267870"/>
+<path id="L_File_Seen_0" d="M 754 411 H 863 M 863 411 V 427 M 858 421 L 863 429 L 868 421 Z" stroke="#267870" stroke-width="2.4" stroke-dasharray="0" fill="#267870"/>
+<g id="Binding">
+<text xml:space="preserve" x="132.594" y="49" font-family="Arial" font-size="26" font-weight="700" font-style="normal" fill="#174673">Transcript binding</text>
+<rect x="4" y="4" width="484" height="564" rx="14" ry="14" fill="none" stroke="#90afcf" stroke-width="1.3"/>
+</g>
+<g id="Replay">
+<text xml:space="preserve" x="587.828" y="49" font-family="Arial" font-size="26" font-weight="700" font-style="normal" fill="#0c625e">Persistent replay detection</text>
+<rect x="512" y="4" width="484" height="564" rx="14" ry="14" fill="none" stroke="#7cb6aa" stroke-width="1.3"/>
+</g>
+<g id="A">
+<rect x="39" y="76" width="414" height="84" rx="10" ry="10" fill="#f1f6fc"/>
+<text xml:space="preserve" x="129.859" y="110" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#174673">Request transaction <tspan x="347.469" y="110" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#174673">A</tspan></text>
+<text xml:space="preserve" x="101.813" y="140" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#162f46">Type, oldChannelId, RequestId</text>
+<rect x="39" y="76" width="414" height="84" rx="10" ry="10" fill="none" stroke="#90afcf" stroke-width="1.7"/>
+</g>
+<g id="Q">
+<rect x="39" y="193" width="414" height="84" rx="10" ry="10" fill="#f1f6fc"/>
+<text xml:space="preserve" x="155.422" y="227" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#174673">Request digest <tspan x="319.234" y="227" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#174673">Q</tspan></text>
+<text xml:space="preserve" x="153.688" y="257" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">URI, fp<tspan x="223.969" y="262.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">C</tspan><tspan x="235.016" y="257" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, fp</tspan><tspan x="265.688" y="262.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">S</tspan><tspan x="274.906" y="257" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, </tspan><tspan x="286.406" y="257" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">A</tspan><tspan x="301.078" y="257" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, </tspan><tspan x="312.578" y="257" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">E</tspan><tspan x="327.25" y="262.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">C</tspan></text>
+<rect x="39" y="193" width="414" height="84" rx="10" ry="10" fill="none" stroke="#90afcf" stroke-width="1.7"/>
+</g>
+<g id="TH">
+<rect x="39" y="310" width="414" height="84" rx="10" ry="10" fill="#f1f6fc"/>
+<text xml:space="preserve" x="139.641" y="344" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#174673">Transcript digest TH</text>
+<text xml:space="preserve" x="166.953" y="374" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">Q<tspan x="184.297" y="374" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, </tspan><tspan x="195.797" y="374" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">B</tspan><tspan x="210.469" y="374" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, </tspan><tspan x="221.969" y="374" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">N</tspan><tspan x="237.984" y="379.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">S</tspan><tspan x="247.203" y="374" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, </tspan><tspan x="258.703" y="374" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">c</tspan><tspan x="269.359" y="379.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">H</tspan><tspan x="281.328" y="374" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, pk</tspan><tspan x="315.828" y="379.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">S</tspan></text>
+<rect x="39" y="310" width="414" height="84" rx="10" ry="10" fill="none" stroke="#90afcf" stroke-width="1.7"/>
+</g>
+<g id="Tag">
+<rect x="39" y="432" width="414" height="112" rx="10" ry="10" fill="#174673"/>
+<text xml:space="preserve" x="142.078" y="465" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#ffffff">Server confirmation</text>
+<text xml:space="preserve" x="110.672" y="495" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff">Derive <tspan x="177.203" y="495" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#ffffff">K</tspan><tspan x="193.219" y="500.188" font-family="Arial" font-size="15.12" font-weight="400" font-style="normal" fill="#ffffff">conf</tspan><tspan x="221.813" y="495" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff"> from MS and TH</tspan></text>
+<text xml:space="preserve" x="151.063" y="525" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff">Compute <tspan x="242.109" y="525" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#ffffff">τ</tspan><tspan x="250.703" y="530.188" font-family="Arial" font-size="15.12" font-weight="400" font-style="normal" fill="#ffffff">S</tspan><tspan x="260.797" y="525" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff"> over TH</tspan></text>
+<rect x="39" y="432" width="414" height="112" rx="10" ry="10" fill="none" stroke="#174673" stroke-width="1.7"/>
+</g>
+<g id="Input">
+<rect x="547" y="76" width="414" height="84" rx="10" ry="10" fill="#eff8f6"/>
+<text xml:space="preserve" x="585.922" y="110" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#0c625e">Client envelope and fingerprints</text>
+<text xml:space="preserve" x="700.328" y="140" font-family="Times New Roman" font-size="24" font-weight="400" font-style="italic" fill="#162f46">E<tspan x="715" y="145.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">C</tspan><tspan x="726.047" y="140" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, fp</tspan><tspan x="756.719" y="145.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">C</tspan><tspan x="767.766" y="140" font-family="Times New Roman" font-size="23" font-weight="400" font-style="normal" fill="#162f46">, fp</tspan><tspan x="798.438" y="145.594" font-family="Times New Roman" font-size="16.56" font-weight="400" font-style="normal" fill="#162f46">S</tspan></text>
+<rect x="547" y="76" width="414" height="84" rx="10" ry="10" fill="none" stroke="#7cb6aa" stroke-width="1.7"/>
+</g>
+<g id="RK">
+<rect x="547" y="193" width="414" height="84" rx="10" ry="10" fill="#eff8f6"/>
+<text xml:space="preserve" x="677.563" y="227" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#0c625e">Replay key RK</text>
+<text xml:space="preserve" x="633.141" y="257" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#162f46">Independent of RequestId</text>
+<rect x="547" y="193" width="414" height="84" rx="10" ry="10" fill="none" stroke="#7cb6aa" stroke-width="1.7"/>
+</g>
+<g id="File">
+<rect x="547" y="310" width="414" height="84" rx="10" ry="10" fill="#eff8f6"/>
+<text xml:space="preserve" x="601.781" y="344" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#0c625e">Check RK in the locked store</text>
+<text xml:space="preserve" x="611" y="374" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#162f46">Reload 32-byte keys on restart</text>
+<rect x="547" y="310" width="414" height="84" rx="10" ry="10" fill="none" stroke="#7cb6aa" stroke-width="1.7"/>
+</g>
+<g id="New">
+<rect x="547" y="432" width="197" height="112" rx="10" ry="10" fill="#0c625e"/>
+<text xml:space="preserve" x="601.469" y="465" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#ffffff">New key</text>
+<text xml:space="preserve" x="591.781" y="495" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff">Append RK</text>
+<text xml:space="preserve" x="557.953" y="525" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#ffffff">Proceed after sync</text>
+<rect x="547" y="432" width="197" height="112" rx="10" ry="10" fill="none" stroke="#0c625e" stroke-width="1.7"/>
+</g>
+<g id="Seen">
+<rect x="764" y="432" width="197" height="112" rx="10" ry="10" fill="#fff5f1"/>
+<text xml:space="preserve" x="812.984" y="480" font-family="Arial" font-size="22" font-weight="700" font-style="normal" fill="#82372f">Duplicate</text>
+<text xml:space="preserve" x="794.797" y="510" font-family="Arial" font-size="21" font-weight="400" font-style="normal" fill="#82372f">Reject request</text>
+<rect x="764" y="432" width="197" height="112" rx="10" ry="10" fill="none" stroke="#c48d81" stroke-width="1.7"/>
+</g>
+</svg>

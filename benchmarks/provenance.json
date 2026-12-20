@@ -1,0 +1,55 @@
+{
+  "library_sha256": "08c3bd67d0a6ee3dd65303e1e61432a68c623b741aea10968ecef11e42d6d78c",
+  "campaign": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z",
+  "campaign_status": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/experiment_execution_state.json",
+  "validated_statistics": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/validation.json",
+  "source_provenance": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/source_provenance.json",
+  "files": [
+    {
+      "artifact": "benchmarks/benchmark_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/benchmark_client.c",
+      "sha256": "0f6b4d8763ca196e30bbc9d03a6e250f4d7f4754802d5f91e01e60e9f97218dc"
+    },
+    {
+      "artifact": "benchmarks/benchmark_common.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/benchmark_common.c",
+      "sha256": "70f75cc05144f85f376152f4b442e6fda05bfcee88839cc8bc461474e8339b20"
+    },
+    {
+      "artifact": "benchmarks/benchmark_common.h",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/benchmark_common.h",
+      "sha256": "1bbec097256ef36b1aaa3c0d7c03694d1779c8cfb2eb6466063edfbf0429151e"
+    },
+    {
+      "artifact": "benchmarks/benchmark_server.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/benchmark_server.c",
+      "sha256": "503914d70d165820648faa0c1e32a51592ba161080544c3c35ac6ebc93c5dd9f"
+    },
+    {
+      "artifact": "benchmarks/concurrency_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/concurrency_client.c",
+      "sha256": "9c50dd4353d9a130937acc966cad056ee6899a909554c1033c6e939f99b7b685"
+    },
+    {
+      "artifact": "benchmarks/handshake_wire_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/handshake_wire_client.c",
+      "sha256": "5a22ec4e343151bb61b5a3350c1c8589c4fa17fb5451d7445f2f9701225285e8"
+    },
+    {
+      "artifact": "benchmarks/payload_sweep_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/payload_sweep_client.c",
+      "sha256": "e385d3fb761a1d824ea959d92e1d3904254d32c94e20a63a2b0451d92af5a1d9"
+    },
+    {
+      "artifact": "benchmarks/renewal_benchmark_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/renewal_benchmark_client.c",
+      "sha256": "96ec46c6c51e6ba9f93b73eeebd5034d5638ff9381adf1f45de00d528b04702a"
+    },
+    {
+      "artifact": "benchmarks/stability_client.c",
+      "source": "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/harness/stability_client.c",
+      "sha256": "474076c3abfadb884125b8bb4829bcd095df22917633ebfe10c7d84f3f8f37f1"
+    }
+  ],
+  "local_adaptations": "Use the package CMake layout and freshly generated benchmark credentials. The C and header files match the measured four-policy harness byte for byte."
+}

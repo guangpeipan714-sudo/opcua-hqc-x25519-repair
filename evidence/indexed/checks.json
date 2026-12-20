@@ -1,0 +1,90 @@
+{
+  "base_unit": "0d7ce9a30893772efb919ab8f37f41131fa8b71ebfbe5d9a5254d347db8cb9cb",
+  "new_unit": "30e79240bbad153f4985471496ee5155302c335c456bb1e5c3a9bd4c9d9f479d",
+  "indexed_replay.inc": "94bf6a5de90baec7b4f3046a09c13caef61f1c78aab5a8c6cfa8fbe88ce1bed4",
+  "build.py": "32cf04e06b95aa7014fc4100f5b9f7728984fd93de52a7e48844d26a69cdb508",
+  "liboqs": "204cb72d374ded64999a85ece8020bd70260edf76caa9650d568d084024f8da5",
+  "libopen62541": "1b663367d4c6ec4047dd47e78b9fb167daf4bbbe1aab6477190d42c558caaf58",
+  "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "digest_check": {
+    "blocks": 256,
+    "cells_per_block": 4,
+    "total_inputs": 1024,
+    "distinct_Q_per_block": 4,
+    "distinct_RK_per_block": 2,
+    "client_server_and_python_match": true,
+    "both_source_variants": true
+  },
+  "network": [
+    {
+      "server_start": 1,
+      "preexisting": 4095,
+      "after_issue_and_renew": 4097,
+      "original_bytes_preserved": true,
+      "channel_unchanged": true,
+      "token_switched": true,
+      "generation": [
+        1,
+        2
+      ],
+      "read": "Good",
+      "file_sha256": "467c39b78c7dac331b35b2c919a2ea9824eac85402a1390b26c8bd07abe39051"
+    },
+    {
+      "server_start": 2,
+      "preexisting": 4097,
+      "after_issue_and_renew": 4099,
+      "original_bytes_preserved": true,
+      "channel_unchanged": true,
+      "token_switched": true,
+      "generation": [
+        1,
+        2
+      ],
+      "read": "Good",
+      "file_sha256": "5a9f19d21230816225a9f2d7100979098967b3edeecc5fcd2facd55327166a12"
+    }
+  ],
+  "storage": {
+    "fixed_first_refusal_ordinal": 4097,
+    "accepted_via_original": 4096,
+    "additional_individually_synced": 12288,
+    "byte_verified_records": 16384,
+    "restarted_duplicate_indices_zero_based": [
+      0,
+      4095,
+      4096,
+      16383
+    ],
+    "contenders": 8,
+    "wins": 1,
+    "duplicate_rejections": 7,
+    "cross_process_catch_up": true,
+    "shared_prefix_and_zero_keys": true,
+    "failure_controls_passed": [
+      "sync_error",
+      "bad_header",
+      "partial_tail",
+      "duplicate_records",
+      "excess_permissions",
+      "warm_file_shrink"
+    ],
+    "bulk_preloaded_records": 1048576,
+    "after_single_append": 1048577,
+    "bulk_prefix_sha256": "686d775ea4c09636086516377d65c69efb94cb50dfcb24126aff3ab0440272f0",
+    "bulk_after_bytes": 33554480
+  },
+  "scripts": {
+    "build.py": "32cf04e06b95aa7014fc4100f5b9f7728984fd93de52a7e48844d26a69cdb508",
+    "checks.py": "8ae075e632bd32ca81a9db27b715f7fe7c189d371d9be99bad4b8a4f6b73552d",
+    "probe.c": "0631ae00609b8f354b0cfca03c24026c7a25fc6dd7d73650af023fffa9907b84"
+  },
+  "outputs": {
+    "digest_pairs.csv": "e8566fd270579448840b16d19e99e8c28b31d9453f7131c508f1880fa1100599",
+    "loopback1.log": "331cdc2303b373c09b4ccc6a25c968d78eb90110bba5eff0b7a466ade30e10e0",
+    "loopback2.log": "d903a9e6383e3d6d45d955d3356f40929eee187213a58cfbcf7b4552284d94e6",
+    "reservations.csv": "d3e4b2513a5972a8f8e732c48556133eabf99d7447221f3308f52dc702766ef0"
+  }
+}

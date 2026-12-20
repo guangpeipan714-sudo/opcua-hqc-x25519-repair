@@ -1339,6 +1339,29 @@ requestFindServers(UA_Client *client) {
     return UA_STATUSCODE_GOOD;
 }
 
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+static UA_StatusCode
+verifyRepairServerApplicationUri(const UA_Client *client,
+                                 const UA_ByteString *certificate,
+                                 const UA_String *endpointUri) {
+    const UA_String *configuredUri = &client->config.applicationUri;
+    const UA_String *expectedUri = endpointUri->length > 0 ? endpointUri : configuredUri;
+    UA_StatusCode res =
+        UA_HybridSecurityPolicy_verifyApplicationUri(certificate, expectedUri);
+    if(res != UA_STATUSCODE_GOOD)
+        return res;
+
+    if(configuredUri->length > 0) {
+        res = UA_HybridSecurityPolicy_verifyApplicationUri(certificate, configuredUri);
+        if(res != UA_STATUSCODE_GOOD)
+            return res;
+        if(!UA_String_equal(expectedUri, configuredUri))
+            return UA_STATUSCODE_BADCERTIFICATEURIINVALID;
+    }
+    return UA_STATUSCODE_GOOD;
+}
+#endif
+
 static void
 createSessionCallback(UA_Client *client, void *userdata,
                       UA_UInt32 requestId, void *response) {
@@ -1364,6 +1387,46 @@ createSessionCallback(UA_Client *client, void *userdata,
         res = checkCreateSessionSignature(client, &client->channel, sessionResponse);
         if(res != UA_STATUSCODE_GOOD)
             goto cleanup;
+    }
+#endif
+
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    if(UA_HybridSecurityPolicy_isHybrid(client->channel.securityPolicy)) {
+        res = verifyRepairServerApplicationUri(client, &sessionResponse->serverCertificate,
+                                               &client->endpoint.server.applicationUri);
+        if(res != UA_STATUSCODE_GOOD)
+            goto cleanup;
+
+        const UA_String *expectedUri = client->endpoint.server.applicationUri.length > 0 ?
+            &client->endpoint.server.applicationUri : &client->config.applicationUri;
+        UA_ByteString serverLeaf = getLeafCertificate(sessionResponse->serverCertificate);
+        UA_Boolean endpointFound = false;
+        for(size_t i = 0; i < sessionResponse->serverEndpointsSize; ++i) {
+            const UA_EndpointDescription *endpoint = &sessionResponse->serverEndpoints[i];
+            if(endpoint->securityMode != client->endpoint.securityMode ||
+               !UA_String_equal(&endpoint->securityPolicyUri, &client->endpoint.securityPolicyUri) ||
+               !UA_String_equal(&endpoint->endpointUrl, &client->endpoint.endpointUrl))
+                continue;
+
+            UA_ByteString endpointLeaf = getLeafCertificate(endpoint->serverCertificate);
+            if(endpointLeaf.length == 0 || !UA_ByteString_equal(&serverLeaf, &endpointLeaf))
+                continue;
+
+            res = UA_HybridSecurityPolicy_verifyApplicationUri(
+                &sessionResponse->serverCertificate, &endpoint->server.applicationUri);
+            if(res != UA_STATUSCODE_GOOD)
+                goto cleanup;
+            if(!UA_String_equal(expectedUri, &endpoint->server.applicationUri)) {
+                res = UA_STATUSCODE_BADCERTIFICATEURIINVALID;
+                goto cleanup;
+            }
+            endpointFound = true;
+            break;
+        }
+        if(!endpointFound) {
+            res = UA_STATUSCODE_BADSECURITYCHECKSFAILED;
+            goto cleanup;
+        }
     }
 #endif
 
@@ -1584,6 +1647,21 @@ verifyClientSecureChannelHeader(void *application, UA_SecureChannel *channel,
     /* Get the remote certificate.
      * Omit the remainder if an entire certificate chain was sent. */
     UA_ByteString serverCert = getLeafCertificate(asymHeader->senderCertificate);
+    UA_ByteString endpointCert = client->endpoint.serverCertificate;
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    if(UA_HybridSecurityPolicy_isHybrid(sp)) {
+        /* The unpacker invokes the configured PKI on every nonempty chain.
+         * Require a complete DER chain and the RSA server leaf usages. */
+        UA_StatusCode certificateStatus =
+            UA_HybridSecurityPolicy_checkServerCertificateFormatAndUsage(
+                &asymHeader->senderCertificate);
+        if(certificateStatus != UA_STATUSCODE_GOOD)
+            return certificateStatus;
+        if(serverCert.length == 0)
+            return UA_STATUSCODE_BADCERTIFICATEINVALID;
+        endpointCert = getLeafCertificate(endpointCert);
+    }
+#endif
 
     /* If encryption is enabled, then a server certificate is defined.
      * Otherwise the creation of the SecureChannel would have failed. */
@@ -1593,11 +1671,20 @@ verifyClientSecureChannelHeader(void *application, UA_SecureChannel *channel,
     /* If a server certificate is sent in the asymHeader, check that the same
      * certificate was defined for the endpoint */
     if(serverCert.length > 0 &&
-       !UA_String_equal(&serverCert, &client->endpoint.serverCertificate)) {
+       !UA_String_equal(&serverCert, &endpointCert)) {
         UA_LOG_ERROR(client->config.logging, UA_LOGCATEGORY_CLIENT,
                      "The server certificate is different from the EndpointDescription");
         return UA_STATUSCODE_BADSECURITYCHECKSFAILED;
     }
+
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    if(UA_HybridSecurityPolicy_isHybrid(sp)) {
+        UA_StatusCode uriStatus = verifyRepairServerApplicationUri(
+            client, &asymHeader->senderCertificate, &client->endpoint.server.applicationUri);
+        if(uriStatus != UA_STATUSCODE_GOOD)
+            return uriStatus;
+    }
+#endif
 
     /* Verify the certificate the server assumes on our end */
     UA_StatusCode res = sp->asymmetricModule.

@@ -28,9 +28,18 @@ Service_OpenSecureChannel(UA_Server *server, UA_SecureChannel *channel,
                           UA_OpenSecureChannelRequest *request,
                           UA_OpenSecureChannelResponse *response) {
     const UA_SecurityPolicy *sp = channel->securityPolicy;
+    UA_Boolean noSecurityPolicy = UA_ByteString_equal(&sp->policyUri,
+                                                      &UA_SECURITY_POLICY_NONE_URI);
+    if(!UA_SecureChannel_isValidSecurityMode(request->securityMode) ||
+       noSecurityPolicy != (request->securityMode == UA_MESSAGESECURITYMODE_NONE)) {
+        response->responseHeader.serviceResult = UA_STATUSCODE_BADSECURITYMODEREJECTED;
+        goto error;
+    }
+
 #ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
-    if(UA_HybridSecurityPolicy_isHybrid(sp) &&
-       (request->securityMode == UA_MESSAGESECURITYMODE_NONE ||
+    UA_Boolean isHybrid = UA_HybridSecurityPolicy_isHybrid(sp);
+    if(isHybrid &&
+       (request->securityMode != UA_MESSAGESECURITYMODE_SIGNANDENCRYPT ||
         (request->requestType == UA_SECURITYTOKENREQUESTTYPE_RENEW &&
          request->securityMode != channel->securityMode))) {
         response->responseHeader.serviceResult = UA_STATUSCODE_BADSECURITYMODEREJECTED;
@@ -50,11 +59,6 @@ Service_OpenSecureChannel(UA_Server *server, UA_SecureChannel *channel,
         }
 
         /* Set the SecurityMode */
-        if(request->securityMode != UA_MESSAGESECURITYMODE_NONE &&
-           UA_ByteString_equal(&sp->policyUri, &UA_SECURITY_POLICY_NONE_URI)) {
-            response->responseHeader.serviceResult = UA_STATUSCODE_BADSECURITYMODEREJECTED;
-            goto error;
-        }
         channel->securityMode = request->securityMode;
         break;
 
@@ -71,7 +75,7 @@ Service_OpenSecureChannel(UA_Server *server, UA_SecureChannel *channel,
         /* Check whether the nonce was reused */
         if(channel->securityMode != UA_MESSAGESECURITYMODE_NONE &&
 #ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
-           !UA_HybridSecurityPolicy_isHybrid(sp) &&
+           !isHybrid &&
 #endif
            UA_ByteString_equal(&channel->remoteNonce, &request->clientNonce)) {
             UA_LOG_ERROR_CHANNEL(server->config.logging, channel,
@@ -89,7 +93,6 @@ Service_OpenSecureChannel(UA_Server *server, UA_SecureChannel *channel,
     }
 
 #ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
-    UA_Boolean isHybrid = UA_HybridSecurityPolicy_isHybrid(sp);
     if(isHybrid) {
         UA_ByteString originalClientNonce = UA_BYTESTRING_NULL;
         UA_LOG_INFO(server->config.logging, UA_LOGCATEGORY_SECURITYPOLICY,

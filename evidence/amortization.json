@@ -1,0 +1,44 @@
+[
+  {
+    "illustrative_threshold_counts": {
+      "Repair": {
+        "above_10ms": 78,
+        "of_which_switches": 78
+      },
+      "Basic": {
+        "above_10ms": 0,
+        "of_which_switches": 0
+      }
+    },
+    "log": "\u7ec8\u7248\u5b9e\u9a8c/campaign_20261119/experiments/raw_data/onehour/duration3600/attempt001/client.stdout",
+    "log_sha256": "0c03db2bc4b5bb9f17ba40a1cecd09bb469de525977bfe7b27cdb878e2794777",
+    "pairs": 3603,
+    "switch_pairs": 78,
+    "switch_gap_us": 13057.599243602564,
+    "other_gap_us": -153.2018201364539,
+    "switch_contribution_us": 282.67908437441025,
+    "all_gap_us": 132.79387316680544,
+    "reads_per_switch": 46.19230769230769
+  },
+  {
+    "illustrative_threshold_counts": {
+      "Repair": {
+        "above_10ms": 78,
+        "of_which_switches": 78
+      },
+      "Basic": {
+        "above_10ms": 0,
+        "of_which_switches": 0
+      }
+    },
+    "log": "\u7ec8\u7248\u5b9e\u9a8c/revision_experiments_20261127/table13_onehour_repeat_20261201_1430/raw_data/onehour/duration3600/attempt001/client.stdout",
+    "log_sha256": "c23f6570e3f0cbe54809198acb44cf3b264f0bd08424b30f269ad31bbdfe7869",
+    "pairs": 3603,
+    "switch_pairs": 78,
+    "switch_gap_us": 13240.044038423077,
+    "other_gap_us": -155.23807688652482,
+    "switch_contribution_us": 286.6287635295587,
+    "all_gap_us": 134.75137773300028,
+    "reads_per_switch": 46.19230769230769
+  }
+]

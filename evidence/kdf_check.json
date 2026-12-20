@@ -1,0 +1,116 @@
+{
+  "scope": "Offline public test vectors for Eqs. (2) and (5). Python encodes CTX2. No handshake, live keys or network traffic.",
+  "library_sha256": "08c3bd67d0a6ee3dd65303e1e61432a68c623b741aea10968ecef11e42d6d78c",
+  "library_mapping_and_hash_verified": true,
+  "script_sha256": "ba63408e580cb3c73c76144b3cfe9c1e94f61bd1105594f4c6473b9d612a681c",
+  "python": "3.14.4",
+  "system": "Linux",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "reference_shake_implementation": "_sha3",
+  "master_fixture": {
+    "hqc_length_bytes": 32,
+    "x25519_length_bytes": 32,
+    "master_length_bytes": 32,
+    "return": 1,
+    "reference_equal": true,
+    "public_output_sha256": "6c9a644ac6f5037458e02ba908364e244a8e237bed3fab7518ccdfaf489e0363",
+    "result": "PASS"
+  },
+  "context_length_bytes": 124,
+  "keyblock_cases": [
+    {
+      "case": "c2s_baseline",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": true,
+      "expected_equal_to_baseline": true,
+      "keyblock_size": 80,
+      "public_output_sha256": "00a78c8ec0c6ecc8c075e3a3a397444aa5fcb69a6aa664744dbeee188a0bed1a",
+      "result": "PASS"
+    },
+    {
+      "case": "s2c_same_context",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "589a2700b92b69186cf41d5c31a0666f084a527f55e0413f8043c82b9f410be8",
+      "result": "PASS"
+    },
+    {
+      "case": "different_channel",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "699ca5fda1edc8bf9387ea80e832e51f235da05f143b566edcc2a7dc4c547dfd",
+      "result": "PASS"
+    },
+    {
+      "case": "different_token",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "7f71533373cca9e8daacd68bae9e2e1f9a2641aa57d37d84ae296959cfbf806c",
+      "result": "PASS"
+    },
+    {
+      "case": "next_generation",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "534127de06dddd07ce278d4df1f8db6386e6614d0b133fee5d6ad99c15684f90",
+      "result": "PASS"
+    },
+    {
+      "case": "different_transcript",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "86f9326cadfddcef3909daaacb0c73073ae9c37a585c1a1b8b31fc0ac805b0a0",
+      "result": "PASS"
+    },
+    {
+      "case": "different_client_nonce",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "ed5cbe4177db759478e2fdfb96158da8449b8a69211daef44cbaa35eb419800d",
+      "result": "PASS"
+    },
+    {
+      "case": "different_server_nonce",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": false,
+      "expected_equal_to_baseline": false,
+      "keyblock_size": 80,
+      "public_output_sha256": "3b2a59a4d618737d4a7b1669dd8c1fb2477fc4910dd1c0aa61e73e10fb6b3b1f",
+      "result": "PASS"
+    },
+    {
+      "case": "repeat_same_inputs",
+      "return": 1,
+      "reference_equal": true,
+      "keyblock_equal_to_c2s_baseline": true,
+      "expected_equal_to_baseline": true,
+      "keyblock_size": 80,
+      "public_output_sha256": "00a78c8ec0c6ecc8c075e3a3a397444aa5fcb69a6aa664744dbeee188a0bed1a",
+      "result": "PASS"
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "result": "PASS"
+}

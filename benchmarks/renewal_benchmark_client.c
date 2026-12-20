@@ -139,3 +139,4 @@ cleanup:
     free(renewal_ms);
     return exit_code;
 }
+

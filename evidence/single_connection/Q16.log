@@ -1,0 +1,1039 @@
+Linear part:
+shared(xp(x),y) = shared(xp(y),x)
+Completing equations...
+Completed equations:
+shared(xp(x),y) = shared(xp(y),x)
+Convergent part:
+hdec(hct(hp(k),r),k) = hss(hp(k),r)
+Completing equations...
+Completed equations:
+hdec(hct(hp(k),r),k) = hss(hp(k),r)
+Process 0 (that is, the initial process):
+{1}new rskC: rsask;
+{2}new rskS: rsask;
+{3}out(net, (rpk(rskC),rpk(rskS)));
+(
+    {4}out(replayLock, lockToken)
+) | (
+    {5}let rskC_1: rsask = rskC in
+    {6}let rpkS: rsapk = rpk(rskS) in
+    {7}new d1: channel;
+    (
+        {8}let mode: bitstring = issue in
+        {9}let oldid: bitstring = zero in
+        {10}let g: nat = 1 in
+        {11}let rid: bitstring = ridIssue in
+        {12}let done: channel = d1 in
+        {13}new nc: bitstring;
+        {14}new hk: hsk;
+        {15}new a: scalar;
+        {16}let ec: bitstring = env(hopn,v2,alg1,clienttype,g,nc,hpbytes(hp(hk)),xp(a)) in
+        {17}let q: bitstring = (mode,oldid,rid,ec) in
+        {18}let qhash: bitstring = requestHash(uri,rpk(rskC_1),rpkS,mode,oldid,rid,ec) in
+        {19}let head: bitstring = (reqtag,uri,rpk(rskC_1),rpkS,oldid) in
+        {20}let signq: bitstring = sig((head,q),rskC_1) in
+        {21}event ClientStart(rpk(rskC_1),rpkS,q);
+        {22}new encRand: bitstring;
+        {23}out(net, (head,rsaenc((q,signq),rpkS,encRand)));
+        {24}in(net, (hr: bitstring,er: bitstring));
+        {25}let (r: bitstring,sigr: bitstring) = rsadec(er,rskC_1) in
+        {26}let (=hr,=r) = verify(sigr,rpkS) in
+        {27}let (id: bitstring,tok: bitstring,=rid,es: bitstring) = r in
+        {28}let (=rsptag,=uri,=rpkS,=rpk(rskC_1),=id) = hr in
+        {29}if ((oldid = zero) || (oldid = id)) then
+        {30}let (env(=hopn,=v2,=alg1,=servertype,=g,ns: bitstring,ct: bitstring,bpub: point),=qhash,serverProof: bitstring) = es in
+        {31}let h: bitstring = hdec(ct,hk) in
+        {32}let x: bitstring = shared(bpub,a) in
+        {33}let ms: bitstring = shakeMS(masterdomain,h,x) in
+        {34}let th: bitstring = transcriptHash(qhash,id,tok,g,ns,ct,bpub) in
+        {35}let confkey: bitstring = shakeConf(confirmKeyDomain,ms,th) in
+        {36}if (serverProof = mac((confirmTagDomain,th),confkey)) then
+        {37}let context: bitstring = ctx(hctx,nc,ns,id,tok,g,th) in
+        {38}event ClientResponse(rpk(rskC_1),rpkS,r);
+        {39}event ClientKey(rpk(rskC_1),rpkS,q,r,ms);
+        (
+            {40}out(net, (q,r))
+        ) | (
+            {41}event SecretMS(ms);
+            {42}let kc: bitstring = shakeKB(blockdomain,ms,c2s,context) in
+            {43}let ks: bitstring = shakeKB(blockdomain,ms,s2c,context) in
+            {44}event SecretCSig(signing(kc));
+            {45}event SecretCEnc(encryption(kc));
+            {46}event SecretSSig(signing(ks));
+            {47}event SecretSEnc(encryption(ks));
+            {48}out(net, (ivfield(kc),ivfield(ks)));
+            {49}if (kc = ks) then
+            {50}event DirectionCollision
+        ) | (
+            0
+        ) | (
+            {51}let kc_1: bitstring = shakeKB(blockdomain,ms,c2s,context) in
+            {52}let ks_1: bitstring = shakeKB(blockdomain,ms,s2c,context) in
+            (
+                {53}out(done, (id,kc_1))
+            ) | (
+                {54}event DataSentC(context,clientPayload);
+                {55}let msg: bitstring = (id,tok,g,clientPayload) in
+                {56}out(net, (context,id,tok,cbc((msg,mac(msg,signing(kc_1))),encryption(kc_1),ivfield(kc_1))));
+                {57}in(net, (=context,=id,=tok,ctmsg: bitstring));
+                {58}let (body: bitstring,tag: bitstring) = uncbc(ctmsg,encryption(ks_1),ivfield(ks_1)) in
+                {59}if (tag = mac(body,signing(ks_1))) then
+                {60}let (=id,=tok,=g,m: bitstring) = body in
+                {61}event DataAcceptC(context,m)
+            )
+        )
+    ) | (
+        {62}in(d1, (id_1: bitstring,oldk: bitstring));
+        {63}new d2: channel;
+        (
+            {64}let mode_1: bitstring = renew in
+            {65}let g_1: nat = 2 in
+            {66}let rid_1: bitstring = ridRenew in
+            {67}let done_1: channel = d2 in
+            {68}new nc_1: bitstring;
+            {69}new hk_1: hsk;
+            {70}new a_1: scalar;
+            {71}let ec_1: bitstring = env(hopn,v2,alg1,clienttype,g_1,nc_1,hpbytes(hp(hk_1)),xp(a_1)) in
+            {72}let q_1: bitstring = (mode_1,id_1,rid_1,ec_1) in
+            {73}let qhash_1: bitstring = requestHash(uri,rpk(rskC_1),rpkS,mode_1,id_1,rid_1,ec_1) in
+            {74}let head_1: bitstring = (reqtag,uri,rpk(rskC_1),rpkS,id_1) in
+            {75}let signq_1: bitstring = sig((head_1,q_1),rskC_1) in
+            {76}event ClientStart(rpk(rskC_1),rpkS,q_1);
+            {77}new encRand_1: bitstring;
+            {78}out(net, (head_1,rsaenc((q_1,signq_1),rpkS,encRand_1)));
+            {79}in(net, (hr_1: bitstring,er_1: bitstring));
+            {80}let (r_1: bitstring,sigr_1: bitstring) = rsadec(er_1,rskC_1) in
+            {81}let (=hr_1,=r_1) = verify(sigr_1,rpkS) in
+            {82}let (id_2: bitstring,tok_1: bitstring,=rid_1,es_1: bitstring) = r_1 in
+            {83}let (=rsptag,=uri,=rpkS,=rpk(rskC_1),=id_2) = hr_1 in
+            {84}if ((id_1 = zero) || (id_1 = id_2)) then
+            {85}let (env(=hopn,=v2,=alg1,=servertype,=g_1,ns_1: bitstring,ct_1: bitstring,bpub_1: point),=qhash_1,serverProof_1: bitstring) = es_1 in
+            {86}let h_1: bitstring = hdec(ct_1,hk_1) in
+            {87}let x_1: bitstring = shared(bpub_1,a_1) in
+            {88}let ms_1: bitstring = shakeMS(masterdomain,h_1,x_1) in
+            {89}let th_1: bitstring = transcriptHash(qhash_1,id_2,tok_1,g_1,ns_1,ct_1,bpub_1) in
+            {90}let confkey_1: bitstring = shakeConf(confirmKeyDomain,ms_1,th_1) in
+            {91}if (serverProof_1 = mac((confirmTagDomain,th_1),confkey_1)) then
+            {92}let context_1: bitstring = ctx(hctx,nc_1,ns_1,id_2,tok_1,g_1,th_1) in
+            {93}event ClientResponse(rpk(rskC_1),rpkS,r_1);
+            {94}event ClientKey(rpk(rskC_1),rpkS,q_1,r_1,ms_1);
+            (
+                {95}out(net, (q_1,r_1))
+            ) | (
+                {96}event SecretMS(ms_1);
+                {97}let kc_2: bitstring = shakeKB(blockdomain,ms_1,c2s,context_1) in
+                {98}let ks_2: bitstring = shakeKB(blockdomain,ms_1,s2c,context_1) in
+                {99}event SecretCSig(signing(kc_2));
+                {100}event SecretCEnc(encryption(kc_2));
+                {101}event SecretSSig(signing(ks_2));
+                {102}event SecretSEnc(encryption(ks_2));
+                {103}out(net, (ivfield(kc_2),ivfield(ks_2)));
+                {104}if (kc_2 = ks_2) then
+                {105}event DirectionCollision
+            ) | (
+                0
+            ) | (
+                {106}let kc_3: bitstring = shakeKB(blockdomain,ms_1,c2s,context_1) in
+                {107}let ks_3: bitstring = shakeKB(blockdomain,ms_1,s2c,context_1) in
+                (
+                    {108}out(done_1, (id_2,kc_3))
+                ) | (
+                    {109}event DataSentC(context_1,clientPayload);
+                    {110}let msg_1: bitstring = (id_2,tok_1,g_1,clientPayload) in
+                    {111}out(net, (context_1,id_2,tok_1,cbc((msg_1,mac(msg_1,signing(kc_3))),encryption(kc_3),ivfield(kc_3))));
+                    {112}in(net, (=context_1,=id_2,=tok_1,ctmsg_1: bitstring));
+                    {113}let (body_1: bitstring,tag_1: bitstring) = uncbc(ctmsg_1,encryption(ks_3),ivfield(ks_3)) in
+                    {114}if (tag_1 = mac(body_1,signing(ks_3))) then
+                    {115}let (=id_2,=tok_1,=g_1,m_1: bitstring) = body_1 in
+                    {116}event DataAcceptC(context_1,m_1)
+                )
+            )
+        ) | (
+            {117}in(d2, (id2: bitstring,newk: bitstring));
+            {118}event ClientRenewed;
+            {119}if (oldk = newk) then
+            {120}event GenerationCollision
+        )
+    )
+) | (
+    {121}let rskS_1: rsask = rskS in
+    {122}let rpkC: rsapk = rpk(rskC) in
+    {123}new id_3: bitstring;
+    {124}new d1_1: channel;
+    (
+        {125}let mode_2: bitstring = issue in
+        {126}let expectedid: bitstring = zero in
+        {127}let id_4: bitstring = id_3 in
+        {128}let previousg: nat = 0 in
+        {129}let done_2: channel = d1_1 in
+        {130}in(net, (hq: bitstring,eq: bitstring));
+        {131}let (q_2: bitstring,sigq: bitstring) = rsadec(eq,rskS_1) in
+        {132}let (=hq,=q_2) = verify(sigq,rpkC) in
+        {133}let (=reqtag,=uri,=rpkC,=rpk(rskS_1),=expectedid) = hq in
+        {134}let (=mode_2,=expectedid,rid_2: bitstring,ec_2: bitstring) = q_2 in
+        {135}let env(=hopn,=v2,=alg1,=clienttype,g_2: nat,nc_2: bitstring,hpb: bitstring,apub: point) = ec_2 in
+        {136}let hpbytes(hpkC: hpk) = hpb in
+        {137}if (previousg < g_2) then
+        {138}let qhash_2: bitstring = requestHash(uri,rpkC,rpk(rskS_1),mode_2,expectedid,rid_2,ec_2) in
+        {139}let replaykey: bitstring = replayHash(rpkC,rpk(rskS_1),ec_2) in
+        {140}in(replayLock, =lockToken);
+        {187}get durableReplaySeen(=replaykey) in
+            {141}out(replayLock, lockToken)
+        else
+            {142}insert durableReplaySeen(replaykey);
+            (
+                {143}out(replayLock, lockToken)
+            ) | (
+                {144}event ServerRequest(rpkC,rpk(rskS_1),q_2);
+                {145}new rho: bitstring;
+                {146}new b: scalar;
+                {147}new ns_2: bitstring;
+                {148}new tok_2: bitstring;
+                {149}let ct_2: bitstring = hct(hpkC,rho) in
+                {150}let h_2: bitstring = hss(hpkC,rho) in
+                {151}let x_2: bitstring = shared(apub,b) in
+                {152}let ms_2: bitstring = shakeMS(masterdomain,h_2,x_2) in
+                {153}let th_2: bitstring = transcriptHash(qhash_2,id_4,tok_2,g_2,ns_2,ct_2,xp(b)) in
+                {154}let confkey_2: bitstring = shakeConf(confirmKeyDomain,ms_2,th_2) in
+                {155}let serverProof_2: bitstring = mac((confirmTagDomain,th_2),confkey_2) in
+                {156}let es_2: bitstring = (env(hopn,v2,alg1,servertype,g_2,ns_2,ct_2,xp(b)),qhash_2,serverProof_2) in
+                {157}let r_2: bitstring = (id_4,tok_2,rid_2,es_2) in
+                {158}let hr_2: bitstring = (rsptag,uri,rpk(rskS_1),rpkC,id_4) in
+                {159}let context_2: bitstring = ctx(hctx,nc_2,ns_2,id_4,tok_2,g_2,th_2) in
+                {160}event ServerResponse(rpkC,rpk(rskS_1),r_2);
+                {161}event ServerKey(rpkC,rpk(rskS_1),q_2,r_2,ms_2);
+                {162}new encRand_2: bitstring;
+                {163}out(net, (hr_2,rsaenc((r_2,sig((hr_2,r_2),rskS_1)),rpkC,encRand_2)));
+                (
+                    {164}out(net, (q_2,r_2))
+                ) | (
+                    {165}event SecretMS(ms_2);
+                    {166}let kc_4: bitstring = shakeKB(blockdomain,ms_2,c2s,context_2) in
+                    {167}let ks_4: bitstring = shakeKB(blockdomain,ms_2,s2c,context_2) in
+                    {168}event SecretCSig(signing(kc_4));
+                    {169}event SecretCEnc(encryption(kc_4));
+                    {170}event SecretSSig(signing(ks_4));
+                    {171}event SecretSEnc(encryption(ks_4));
+                    {172}out(net, (ivfield(kc_4),ivfield(ks_4)));
+                    {173}if (kc_4 = ks_4) then
+                    {174}event DirectionCollision
+                ) | (
+                    0
+                ) | (
+                    {175}let kc_5: bitstring = shakeKB(blockdomain,ms_2,c2s,context_2) in
+                    {176}let ks_5: bitstring = shakeKB(blockdomain,ms_2,s2c,context_2) in
+                    (
+                        {177}out(done_2, (id_4,kc_5,g_2))
+                    ) | (
+                        {178}in(net, (=context_2,=id_4,=tok_2,ctmsg_2: bitstring));
+                        {179}let (body_2: bitstring,tag_2: bitstring) = uncbc(ctmsg_2,encryption(kc_5),ivfield(kc_5)) in
+                        {180}if (tag_2 = mac(body_2,signing(kc_5))) then
+                        {181}event ServerConfirmed(rpkC,rpk(rskS_1),q_2,r_2,ms_2);
+                        {182}let (=id_4,=tok_2,=g_2,m_2: bitstring) = body_2 in
+                        {183}event DataAcceptS(context_2,m_2);
+                        {184}let msg_2: bitstring = (id_4,tok_2,g_2,serverPayload) in
+                        {185}event DataSentS(context_2,serverPayload);
+                        {186}out(net, (context_2,id_4,tok_2,cbc((msg_2,mac(msg_2,signing(ks_5))),encryption(ks_5),ivfield(ks_5))))
+                    )
+                )
+            )
+    ) | (
+        {188}in(d1_1, (id1: bitstring,oldk_1: bitstring,previousg_1: nat));
+        {189}new d2_1: channel;
+        (
+            {190}let mode_3: bitstring = renew in
+            {191}let expectedid_1: bitstring = id_3 in
+            {192}let id_5: bitstring = id_3 in
+            {193}let done_3: channel = d2_1 in
+            {194}in(net, (hq_1: bitstring,eq_1: bitstring));
+            {195}let (q_3: bitstring,sigq_1: bitstring) = rsadec(eq_1,rskS_1) in
+            {196}let (=hq_1,=q_3) = verify(sigq_1,rpkC) in
+            {197}let (=reqtag,=uri,=rpkC,=rpk(rskS_1),=expectedid_1) = hq_1 in
+            {198}let (=mode_3,=expectedid_1,rid_3: bitstring,ec_3: bitstring) = q_3 in
+            {199}let env(=hopn,=v2,=alg1,=clienttype,g_3: nat,nc_3: bitstring,hpb_1: bitstring,apub_1: point) = ec_3 in
+            {200}let hpbytes(hpkC_1: hpk) = hpb_1 in
+            {201}if (previousg_1 < g_3) then
+            {202}let qhash_3: bitstring = requestHash(uri,rpkC,rpk(rskS_1),mode_3,expectedid_1,rid_3,ec_3) in
+            {203}let replaykey_1: bitstring = replayHash(rpkC,rpk(rskS_1),ec_3) in
+            {204}in(replayLock, =lockToken);
+            {251}get durableReplaySeen(=replaykey_1) in
+                {205}out(replayLock, lockToken)
+            else
+                {206}insert durableReplaySeen(replaykey_1);
+                (
+                    {207}out(replayLock, lockToken)
+                ) | (
+                    {208}event ServerRequest(rpkC,rpk(rskS_1),q_3);
+                    {209}new rho_1: bitstring;
+                    {210}new b_1: scalar;
+                    {211}new ns_3: bitstring;
+                    {212}new tok_3: bitstring;
+                    {213}let ct_3: bitstring = hct(hpkC_1,rho_1) in
+                    {214}let h_3: bitstring = hss(hpkC_1,rho_1) in
+                    {215}let x_3: bitstring = shared(apub_1,b_1) in
+                    {216}let ms_3: bitstring = shakeMS(masterdomain,h_3,x_3) in
+                    {217}let th_3: bitstring = transcriptHash(qhash_3,id_5,tok_3,g_3,ns_3,ct_3,xp(b_1)) in
+                    {218}let confkey_3: bitstring = shakeConf(confirmKeyDomain,ms_3,th_3) in
+                    {219}let serverProof_3: bitstring = mac((confirmTagDomain,th_3),confkey_3) in
+                    {220}let es_3: bitstring = (env(hopn,v2,alg1,servertype,g_3,ns_3,ct_3,xp(b_1)),qhash_3,serverProof_3) in
+                    {221}let r_3: bitstring = (id_5,tok_3,rid_3,es_3) in
+                    {222}let hr_3: bitstring = (rsptag,uri,rpk(rskS_1),rpkC,id_5) in
+                    {223}let context_3: bitstring = ctx(hctx,nc_3,ns_3,id_5,tok_3,g_3,th_3) in
+                    {224}event ServerResponse(rpkC,rpk(rskS_1),r_3);
+                    {225}event ServerKey(rpkC,rpk(rskS_1),q_3,r_3,ms_3);
+                    {226}new encRand_3: bitstring;
+                    {227}out(net, (hr_3,rsaenc((r_3,sig((hr_3,r_3),rskS_1)),rpkC,encRand_3)));
+                    (
+                        {228}out(net, (q_3,r_3))
+                    ) | (
+                        {229}event SecretMS(ms_3);
+                        {230}let kc_6: bitstring = shakeKB(blockdomain,ms_3,c2s,context_3) in
+                        {231}let ks_6: bitstring = shakeKB(blockdomain,ms_3,s2c,context_3) in
+                        {232}event SecretCSig(signing(kc_6));
+                        {233}event SecretCEnc(encryption(kc_6));
+                        {234}event SecretSSig(signing(ks_6));
+                        {235}event SecretSEnc(encryption(ks_6));
+                        {236}out(net, (ivfield(kc_6),ivfield(ks_6)));
+                        {237}if (kc_6 = ks_6) then
+                        {238}event DirectionCollision
+                    ) | (
+                        0
+                    ) | (
+                        {239}let kc_7: bitstring = shakeKB(blockdomain,ms_3,c2s,context_3) in
+                        {240}let ks_7: bitstring = shakeKB(blockdomain,ms_3,s2c,context_3) in
+                        (
+                            {241}out(done_3, (id_5,kc_7,g_3))
+                        ) | (
+                            {242}in(net, (=context_3,=id_5,=tok_3,ctmsg_3: bitstring));
+                            {243}let (body_3: bitstring,tag_3: bitstring) = uncbc(ctmsg_3,encryption(kc_7),ivfield(kc_7)) in
+                            {244}if (tag_3 = mac(body_3,signing(kc_7))) then
+                            {245}event ServerConfirmed(rpkC,rpk(rskS_1),q_3,r_3,ms_3);
+                            {246}let (=id_5,=tok_3,=g_3,m_3: bitstring) = body_3 in
+                            {247}event DataAcceptS(context_3,m_3);
+                            {248}let msg_3: bitstring = (id_5,tok_3,g_3,serverPayload) in
+                            {249}event DataSentS(context_3,serverPayload);
+                            {250}out(net, (context_3,id_5,tok_3,cbc((msg_3,mac(msg_3,signing(ks_7))),encryption(ks_7),ivfield(ks_7))))
+                        )
+                    )
+                )
+        ) | (
+            {252}in(d2_1, (id2_1: bitstring,newk_1: bitstring,newg: nat));
+            {253}event ServerRenewed;
+            {254}if (oldk_1 = newk_1) then
+            {255}event GenerationCollision
+        )
+    )
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new rskC: rsask;
+{2}new rskS: rsask;
+{3}out(net, (rpk(rskC),rpk(rskS)));
+(
+    {4}out(replayLock, lockToken)
+) | (
+    {7}new d1: channel;
+    {6}let rpkS: rsapk = rpk(rskS) in
+    {5}let rskC_1: rsask = rskC in
+    (
+        {13}new nc: bitstring;
+        {14}new hk: hsk;
+        {15}new a: scalar;
+        {10}let g: nat = 1 in
+        {16}let ec: bitstring = env(hopn,v2,alg1,clienttype,g,nc,hpbytes(hp(hk)),xp(a)) in
+        {11}let rid: bitstring = ridIssue in
+        {9}let oldid: bitstring = zero in
+        {8}let mode: bitstring = issue in
+        {17}let q: bitstring = (mode,oldid,rid,ec) in
+        {21}event ClientStart(rpk(rskC_1),rpkS,q);
+        {22}new encRand: bitstring;
+        {19}let head: bitstring = (reqtag,uri,rpk(rskC_1),rpkS,oldid) in
+        {20}let signq: bitstring = sig((head,q),rskC_1) in
+        {23}out(net, (head,rsaenc((q,signq),rpkS,encRand)));
+        {24}in(net, (hr: bitstring,er: bitstring));
+        {25}let (r: bitstring,sigr: bitstring) = rsadec(er,rskC_1) in
+        {26}let (=hr,=r) = verify(sigr,rpkS) in
+        {27}let (id: bitstring,tok: bitstring,=rid,es: bitstring) = r in
+        {28}let (=rsptag,=uri,=rpkS,=rpk(rskC_1),=id) = hr in
+        {29}if ((oldid = zero) || (oldid = id)) then
+        {18}let qhash: bitstring = requestHash(uri,rpk(rskC_1),rpkS,mode,oldid,rid,ec) in
+        {30}let (env(=hopn,=v2,=alg1,=servertype,=g,ns: bitstring,ct: bitstring,bpub: point),=qhash,serverProof: bitstring) = es in
+        {34}let th: bitstring = transcriptHash(qhash,id,tok,g,ns,ct,bpub) in
+        {32}let x: bitstring = shared(bpub,a) in
+        {31}let h: bitstring = hdec(ct,hk) in
+        {33}let ms: bitstring = shakeMS(masterdomain,h,x) in
+        {35}let confkey: bitstring = shakeConf(confirmKeyDomain,ms,th) in
+        {36}if (serverProof = mac((confirmTagDomain,th),confkey)) then
+        {38}event ClientResponse(rpk(rskC_1),rpkS,r);
+        {39}event ClientKey(rpk(rskC_1),rpkS,q,r,ms);
+        (
+            {40}out(net, (q,r))
+        ) | (
+            {37}let context: bitstring = ctx(hctx,nc,ns,id,tok,g,th) in
+            (
+                {41}event SecretMS(ms);
+                {42}let kc: bitstring = shakeKB(blockdomain,ms,c2s,context) in
+                {44}event SecretCSig(signing(kc));
+                {45}event SecretCEnc(encryption(kc));
+                {43}let ks: bitstring = shakeKB(blockdomain,ms,s2c,context) in
+                {46}event SecretSSig(signing(ks));
+                {47}event SecretSEnc(encryption(ks));
+                {48}out(net, (ivfield(kc),ivfield(ks)));
+                {49}if (kc = ks) then
+                {50}event DirectionCollision
+            ) | (
+                0
+            ) | (
+                {51}let kc_1: bitstring = shakeKB(blockdomain,ms,c2s,context) in
+                (
+                    {12}let done: channel = d1 in
+                    {53}out(done, (id,kc_1))
+                ) | (
+                    {54}event DataSentC(context,clientPayload);
+                    {55}let msg: bitstring = (id,tok,g,clientPayload) in
+                    {56}out(net, (context,id,tok,cbc((msg,mac(msg,signing(kc_1))),encryption(kc_1),ivfield(kc_1))));
+                    {57}in(net, (=context,=id,=tok,ctmsg: bitstring));
+                    {52}let ks_1: bitstring = shakeKB(blockdomain,ms,s2c,context) in
+                    {58}let (body: bitstring,tag: bitstring) = uncbc(ctmsg,encryption(ks_1),ivfield(ks_1)) in
+                    {59}if (tag = mac(body,signing(ks_1))) then
+                    {60}let (=id,=tok,=g,m: bitstring) = body in
+                    {61}event DataAcceptC(context,m)
+                )
+            )
+        )
+    ) | (
+        {62}in(d1, (id_1: bitstring,oldk: bitstring));
+        {63}new d2: channel;
+        (
+            {68}new nc_1: bitstring;
+            {69}new hk_1: hsk;
+            {70}new a_1: scalar;
+            {65}let g_1: nat = 2 in
+            {71}let ec_1: bitstring = env(hopn,v2,alg1,clienttype,g_1,nc_1,hpbytes(hp(hk_1)),xp(a_1)) in
+            {66}let rid_1: bitstring = ridRenew in
+            {64}let mode_1: bitstring = renew in
+            {72}let q_1: bitstring = (mode_1,id_1,rid_1,ec_1) in
+            {76}event ClientStart(rpk(rskC_1),rpkS,q_1);
+            {77}new encRand_1: bitstring;
+            {74}let head_1: bitstring = (reqtag,uri,rpk(rskC_1),rpkS,id_1) in
+            {75}let signq_1: bitstring = sig((head_1,q_1),rskC_1) in
+            {78}out(net, (head_1,rsaenc((q_1,signq_1),rpkS,encRand_1)));
+            {79}in(net, (hr_1: bitstring,er_1: bitstring));
+            {80}let (r_1: bitstring,sigr_1: bitstring) = rsadec(er_1,rskC_1) in
+            {81}let (=hr_1,=r_1) = verify(sigr_1,rpkS) in
+            {82}let (id_2: bitstring,tok_1: bitstring,=rid_1,es_1: bitstring) = r_1 in
+            {83}let (=rsptag,=uri,=rpkS,=rpk(rskC_1),=id_2) = hr_1 in
+            {84}if ((id_1 = zero) || (id_1 = id_2)) then
+            {73}let qhash_1: bitstring = requestHash(uri,rpk(rskC_1),rpkS,mode_1,id_1,rid_1,ec_1) in
+            {85}let (env(=hopn,=v2,=alg1,=servertype,=g_1,ns_1: bitstring,ct_1: bitstring,bpub_1: point),=qhash_1,serverProof_1: bitstring) = es_1 in
+            {89}let th_1: bitstring = transcriptHash(qhash_1,id_2,tok_1,g_1,ns_1,ct_1,bpub_1) in
+            {87}let x_1: bitstring = shared(bpub_1,a_1) in
+            {86}let h_1: bitstring = hdec(ct_1,hk_1) in
+            {88}let ms_1: bitstring = shakeMS(masterdomain,h_1,x_1) in
+            {90}let confkey_1: bitstring = shakeConf(confirmKeyDomain,ms_1,th_1) in
+            {91}if (serverProof_1 = mac((confirmTagDomain,th_1),confkey_1)) then
+            {93}event ClientResponse(rpk(rskC_1),rpkS,r_1);
+            {94}event ClientKey(rpk(rskC_1),rpkS,q_1,r_1,ms_1);
+            (
+                {95}out(net, (q_1,r_1))
+            ) | (
+                {92}let context_1: bitstring = ctx(hctx,nc_1,ns_1,id_2,tok_1,g_1,th_1) in
+                (
+                    {96}event SecretMS(ms_1);
+                    {97}let kc_2: bitstring = shakeKB(blockdomain,ms_1,c2s,context_1) in
+                    {99}event SecretCSig(signing(kc_2));
+                    {100}event SecretCEnc(encryption(kc_2));
+                    {98}let ks_2: bitstring = shakeKB(blockdomain,ms_1,s2c,context_1) in
+                    {101}event SecretSSig(signing(ks_2));
+                    {102}event SecretSEnc(encryption(ks_2));
+                    {103}out(net, (ivfield(kc_2),ivfield(ks_2)));
+                    {104}if (kc_2 = ks_2) then
+                    {105}event DirectionCollision
+                ) | (
+                    0
+                ) | (
+                    {106}let kc_3: bitstring = shakeKB(blockdomain,ms_1,c2s,context_1) in
+                    (
+                        {67}let done_1: channel = d2 in
+                        {108}out(done_1, (id_2,kc_3))
+                    ) | (
+                        {109}event DataSentC(context_1,clientPayload);
+                        {110}let msg_1: bitstring = (id_2,tok_1,g_1,clientPayload) in
+                        {111}out(net, (context_1,id_2,tok_1,cbc((msg_1,mac(msg_1,signing(kc_3))),encryption(kc_3),ivfield(kc_3))));
+                        {112}in(net, (=context_1,=id_2,=tok_1,ctmsg_1: bitstring));
+                        {107}let ks_3: bitstring = shakeKB(blockdomain,ms_1,s2c,context_1) in
+                        {113}let (body_1: bitstring,tag_1: bitstring) = uncbc(ctmsg_1,encryption(ks_3),ivfield(ks_3)) in
+                        {114}if (tag_1 = mac(body_1,signing(ks_3))) then
+                        {115}let (=id_2,=tok_1,=g_1,m_1: bitstring) = body_1 in
+                        {116}event DataAcceptC(context_1,m_1)
+                    )
+                )
+            )
+        ) | (
+            {117}in(d2, (id2: bitstring,newk: bitstring));
+            {118}event ClientRenewed;
+            {119}if (oldk = newk) then
+            {120}event GenerationCollision
+        )
+    )
+) | (
+    {123}new id_3: bitstring;
+    {124}new d1_1: channel;
+    {122}let rpkC: rsapk = rpk(rskC) in
+    {121}let rskS_1: rsask = rskS in
+    (
+        {130}in(net, (hq: bitstring,eq: bitstring));
+        {131}let (q_2: bitstring,sigq: bitstring) = rsadec(eq,rskS_1) in
+        {132}let (=hq,=q_2) = verify(sigq,rpkC) in
+        {126}let expectedid: bitstring = zero in
+        {133}let (=reqtag,=uri,=rpkC,=rpk(rskS_1),=expectedid) = hq in
+        {125}let mode_2: bitstring = issue in
+        {134}let (=mode_2,=expectedid,rid_2: bitstring,ec_2: bitstring) = q_2 in
+        {135}let env(=hopn,=v2,=alg1,=clienttype,g_2: nat,nc_2: bitstring,hpb: bitstring,apub: point) = ec_2 in
+        {136}let hpbytes(hpkC: hpk) = hpb in
+        {128}let previousg: nat = 0 in
+        {137}if (previousg < g_2) then
+        {140}in(replayLock, =lockToken);
+        {139}let replaykey: bitstring = replayHash(rpkC,rpk(rskS_1),ec_2) in
+        {187}get durableReplaySeen(=replaykey) in
+            {141}out(replayLock, lockToken)
+        else
+            {142}insert durableReplaySeen(replaykey);
+            (
+                {143}out(replayLock, lockToken)
+            ) | (
+                {144}event ServerRequest(rpkC,rpk(rskS_1),q_2);
+                {145}new rho: bitstring;
+                {146}new b: scalar;
+                {147}new ns_2: bitstring;
+                {148}new tok_2: bitstring;
+                {149}let ct_2: bitstring = hct(hpkC,rho) in
+                {138}let qhash_2: bitstring = requestHash(uri,rpkC,rpk(rskS_1),mode_2,expectedid,rid_2,ec_2) in
+                {127}let id_4: bitstring = id_3 in
+                {153}let th_2: bitstring = transcriptHash(qhash_2,id_4,tok_2,g_2,ns_2,ct_2,xp(b)) in
+                {151}let x_2: bitstring = shared(apub,b) in
+                {150}let h_2: bitstring = hss(hpkC,rho) in
+                {152}let ms_2: bitstring = shakeMS(masterdomain,h_2,x_2) in
+                {154}let confkey_2: bitstring = shakeConf(confirmKeyDomain,ms_2,th_2) in
+                {155}let serverProof_2: bitstring = mac((confirmTagDomain,th_2),confkey_2) in
+                {156}let es_2: bitstring = (env(hopn,v2,alg1,servertype,g_2,ns_2,ct_2,xp(b)),qhash_2,serverProof_2) in
+                {157}let r_2: bitstring = (id_4,tok_2,rid_2,es_2) in
+                {160}event ServerResponse(rpkC,rpk(rskS_1),r_2);
+                {161}event ServerKey(rpkC,rpk(rskS_1),q_2,r_2,ms_2);
+                {162}new encRand_2: bitstring;
+                {158}let hr_2: bitstring = (rsptag,uri,rpk(rskS_1),rpkC,id_4) in
+                {163}out(net, (hr_2,rsaenc((r_2,sig((hr_2,r_2),rskS_1)),rpkC,encRand_2)));
+                (
+                    {164}out(net, (q_2,r_2))
+                ) | (
+                    {159}let context_2: bitstring = ctx(hctx,nc_2,ns_2,id_4,tok_2,g_2,th_2) in
+                    (
+                        {165}event SecretMS(ms_2);
+                        {166}let kc_4: bitstring = shakeKB(blockdomain,ms_2,c2s,context_2) in
+                        {168}event SecretCSig(signing(kc_4));
+                        {169}event SecretCEnc(encryption(kc_4));
+                        {167}let ks_4: bitstring = shakeKB(blockdomain,ms_2,s2c,context_2) in
+                        {170}event SecretSSig(signing(ks_4));
+                        {171}event SecretSEnc(encryption(ks_4));
+                        {172}out(net, (ivfield(kc_4),ivfield(ks_4)));
+                        {173}if (kc_4 = ks_4) then
+                        {174}event DirectionCollision
+                    ) | (
+                        0
+                    ) | (
+                        {175}let kc_5: bitstring = shakeKB(blockdomain,ms_2,c2s,context_2) in
+                        (
+                            {129}let done_2: channel = d1_1 in
+                            {177}out(done_2, (id_4,kc_5,g_2))
+                        ) | (
+                            {178}in(net, (=context_2,=id_4,=tok_2,ctmsg_2: bitstring));
+                            {179}let (body_2: bitstring,tag_2: bitstring) = uncbc(ctmsg_2,encryption(kc_5),ivfield(kc_5)) in
+                            {180}if (tag_2 = mac(body_2,signing(kc_5))) then
+                            {181}event ServerConfirmed(rpkC,rpk(rskS_1),q_2,r_2,ms_2);
+                            {182}let (=id_4,=tok_2,=g_2,m_2: bitstring) = body_2 in
+                            {183}event DataAcceptS(context_2,m_2);
+                            {185}event DataSentS(context_2,serverPayload);
+                            {184}let msg_2: bitstring = (id_4,tok_2,g_2,serverPayload) in
+                            {176}let ks_5: bitstring = shakeKB(blockdomain,ms_2,s2c,context_2) in
+                            {186}out(net, (context_2,id_4,tok_2,cbc((msg_2,mac(msg_2,signing(ks_5))),encryption(ks_5),ivfield(ks_5))))
+                        )
+                    )
+                )
+            )
+    ) | (
+        {188}in(d1_1, (id1: bitstring,oldk_1: bitstring,previousg_1: nat));
+        {189}new d2_1: channel;
+        (
+            {194}in(net, (hq_1: bitstring,eq_1: bitstring));
+            {195}let (q_3: bitstring,sigq_1: bitstring) = rsadec(eq_1,rskS_1) in
+            {196}let (=hq_1,=q_3) = verify(sigq_1,rpkC) in
+            {191}let expectedid_1: bitstring = id_3 in
+            {197}let (=reqtag,=uri,=rpkC,=rpk(rskS_1),=expectedid_1) = hq_1 in
+            {190}let mode_3: bitstring = renew in
+            {198}let (=mode_3,=expectedid_1,rid_3: bitstring,ec_3: bitstring) = q_3 in
+            {199}let env(=hopn,=v2,=alg1,=clienttype,g_3: nat,nc_3: bitstring,hpb_1: bitstring,apub_1: point) = ec_3 in
+            {200}let hpbytes(hpkC_1: hpk) = hpb_1 in
+            {201}if (previousg_1 < g_3) then
+            {204}in(replayLock, =lockToken);
+            {203}let replaykey_1: bitstring = replayHash(rpkC,rpk(rskS_1),ec_3) in
+            {251}get durableReplaySeen(=replaykey_1) in
+                {205}out(replayLock, lockToken)
+            else
+                {206}insert durableReplaySeen(replaykey_1);
+                (
+                    {207}out(replayLock, lockToken)
+                ) | (
+                    {208}event ServerRequest(rpkC,rpk(rskS_1),q_3);
+                    {209}new rho_1: bitstring;
+                    {210}new b_1: scalar;
+                    {211}new ns_3: bitstring;
+                    {212}new tok_3: bitstring;
+                    {213}let ct_3: bitstring = hct(hpkC_1,rho_1) in
+                    {202}let qhash_3: bitstring = requestHash(uri,rpkC,rpk(rskS_1),mode_3,expectedid_1,rid_3,ec_3) in
+                    {192}let id_5: bitstring = id_3 in
+                    {217}let th_3: bitstring = transcriptHash(qhash_3,id_5,tok_3,g_3,ns_3,ct_3,xp(b_1)) in
+                    {215}let x_3: bitstring = shared(apub_1,b_1) in
+                    {214}let h_3: bitstring = hss(hpkC_1,rho_1) in
+                    {216}let ms_3: bitstring = shakeMS(masterdomain,h_3,x_3) in
+                    {218}let confkey_3: bitstring = shakeConf(confirmKeyDomain,ms_3,th_3) in
+                    {219}let serverProof_3: bitstring = mac((confirmTagDomain,th_3),confkey_3) in
+                    {220}let es_3: bitstring = (env(hopn,v2,alg1,servertype,g_3,ns_3,ct_3,xp(b_1)),qhash_3,serverProof_3) in
+                    {221}let r_3: bitstring = (id_5,tok_3,rid_3,es_3) in
+                    {224}event ServerResponse(rpkC,rpk(rskS_1),r_3);
+                    {225}event ServerKey(rpkC,rpk(rskS_1),q_3,r_3,ms_3);
+                    {226}new encRand_3: bitstring;
+                    {222}let hr_3: bitstring = (rsptag,uri,rpk(rskS_1),rpkC,id_5) in
+                    {227}out(net, (hr_3,rsaenc((r_3,sig((hr_3,r_3),rskS_1)),rpkC,encRand_3)));
+                    (
+                        {228}out(net, (q_3,r_3))
+                    ) | (
+                        {223}let context_3: bitstring = ctx(hctx,nc_3,ns_3,id_5,tok_3,g_3,th_3) in
+                        (
+                            {229}event SecretMS(ms_3);
+                            {230}let kc_6: bitstring = shakeKB(blockdomain,ms_3,c2s,context_3) in
+                            {232}event SecretCSig(signing(kc_6));
+                            {233}event SecretCEnc(encryption(kc_6));
+                            {231}let ks_6: bitstring = shakeKB(blockdomain,ms_3,s2c,context_3) in
+                            {234}event SecretSSig(signing(ks_6));
+                            {235}event SecretSEnc(encryption(ks_6));
+                            {236}out(net, (ivfield(kc_6),ivfield(ks_6)));
+                            {237}if (kc_6 = ks_6) then
+                            {238}event DirectionCollision
+                        ) | (
+                            0
+                        ) | (
+                            {239}let kc_7: bitstring = shakeKB(blockdomain,ms_3,c2s,context_3) in
+                            (
+                                {193}let done_3: channel = d2_1 in
+                                {241}out(done_3, (id_5,kc_7,g_3))
+                            ) | (
+                                {242}in(net, (=context_3,=id_5,=tok_3,ctmsg_3: bitstring));
+                                {243}let (body_3: bitstring,tag_3: bitstring) = uncbc(ctmsg_3,encryption(kc_7),ivfield(kc_7)) in
+                                {244}if (tag_3 = mac(body_3,signing(kc_7))) then
+                                {245}event ServerConfirmed(rpkC,rpk(rskS_1),q_3,r_3,ms_3);
+                                {246}let (=id_5,=tok_3,=g_3,m_3: bitstring) = body_3 in
+                                {247}event DataAcceptS(context_3,m_3);
+                                {249}event DataSentS(context_3,serverPayload);
+                                {248}let msg_3: bitstring = (id_5,tok_3,g_3,serverPayload) in
+                                {240}let ks_7: bitstring = shakeKB(blockdomain,ms_3,s2c,context_3) in
+                                {250}out(net, (context_3,id_5,tok_3,cbc((msg_3,mac(msg_3,signing(ks_7))),encryption(ks_7),ivfield(ks_7))))
+                            )
+                        )
+                    )
+                )
+        ) | (
+            {252}in(d2_1, (id2_1: bitstring,newk_1: bitstring,newg: nat));
+            {253}event ServerRenewed;
+            {254}if (oldk_1 = newk_1) then
+            {255}event GenerationCollision
+        )
+    )
+)
+
+-- Query not event(ClientRenewed) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (102 with conclusion selected). Queue: 203 rules.
+400 rules inserted. Base: 398 rules (102 with conclusion selected). Queue: 146 rules.
+600 rules inserted. Base: 550 rules (102 with conclusion selected). Queue: 131 rules.
+800 rules inserted. Base: 644 rules (102 with conclusion selected). Queue: 127 rules.
+1000 rules inserted. Base: 733 rules (121 with conclusion selected). Queue: 97 rules.
+1200 rules inserted. Base: 879 rules (123 with conclusion selected). Queue: 119 rules.
+1400 rules inserted. Base: 1045 rules (127 with conclusion selected). Queue: 122 rules.
+1600 rules inserted. Base: 1087 rules (129 with conclusion selected). Queue: 164 rules.
+1800 rules inserted. Base: 1135 rules (129 with conclusion selected). Queue: 156 rules.
+2000 rules inserted. Base: 1183 rules (129 with conclusion selected). Queue: 150 rules.
+2200 rules inserted. Base: 1295 rules (129 with conclusion selected). Queue: 192 rules.
+2400 rules inserted. Base: 1377 rules (129 with conclusion selected). Queue: 140 rules.
+2600 rules inserted. Base: 1506 rules (196 with conclusion selected). Queue: 318 rules.
+2800 rules inserted. Base: 1649 rules (201 with conclusion selected). Queue: 330 rules.
+3000 rules inserted. Base: 1717 rules (201 with conclusion selected). Queue: 314 rules.
+3200 rules inserted. Base: 1772 rules (201 with conclusion selected). Queue: 339 rules.
+3400 rules inserted. Base: 1872 rules (201 with conclusion selected). Queue: 316 rules.
+3600 rules inserted. Base: 1927 rules (201 with conclusion selected). Queue: 296 rules.
+3800 rules inserted. Base: 1949 rules (201 with conclusion selected). Queue: 290 rules.
+4000 rules inserted. Base: 1987 rules (209 with conclusion selected). Queue: 279 rules.
+4200 rules inserted. Base: 2066 rules (217 with conclusion selected). Queue: 277 rules.
+4400 rules inserted. Base: 2144 rules (217 with conclusion selected). Queue: 271 rules.
+4600 rules inserted. Base: 2157 rules (218 with conclusion selected). Queue: 258 rules.
+4800 rules inserted. Base: 2271 rules (220 with conclusion selected). Queue: 228 rules.
+5000 rules inserted. Base: 2359 rules (220 with conclusion selected). Queue: 153 rules.
+5200 rules inserted. Base: 2485 rules (220 with conclusion selected). Queue: 28 rules.
+5400 rules inserted. Base: 2557 rules (220 with conclusion selected). Queue: 8 rules.
+Starting query not event(ClientRenewed)
+goal reachable: event(ClientRenewed)
+
+Derivation:
+Abbreviations:
+rho_2 = rho[eq = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]),hq = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)]
+b_2 = b[eq = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]),hq = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)]
+ns_4 = ns_2[eq = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]),hq = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)]
+tok_4 = tok_2[eq = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]),hq = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)]
+d2_2 = d2[oldk = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id_1 = id_3[]]
+hk_2 = hk_1[oldk = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id_1 = id_3[]]
+nc_4 = nc_1[oldk = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id_1 = id_3[]]
+a_2 = a_1[oldk = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id_1 = id_3[]]
+encRand_4 = encRand_1[oldk = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id_1 = id_3[]]
+rho_3 = rho_1[eq_1 = rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4),hq_1 = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),previousg_1 = 1,oldk_1 = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id1 = id_3[]]
+b_3 = b_1[eq_1 = rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4),hq_1 = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),previousg_1 = 1,oldk_1 = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id1 = id_3[]]
+ns_5 = ns_3[eq_1 = rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4),hq_1 = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),previousg_1 = 1,oldk_1 = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id1 = id_3[]]
+tok_5 = tok_3[eq_1 = rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4),hq_1 = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),previousg_1 = 1,oldk_1 = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id1 = id_3[]]
+encRand_5 = encRand_3[eq_1 = rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4),hq_1 = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),previousg_1 = 1,oldk_1 = shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),id1 = id_3[]]
+encRand_6 = encRand_2[eq = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]),hq = (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)]
+
+1. The message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])) may be sent to the attacker at output {23}.
+attacker_bitstring(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]))).
+
+2. By 1, the attacker may know ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])).
+Using the function 2-proj-bitstring-bitstring-tuple the attacker may obtain rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]).
+attacker_bitstring(rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])).
+
+3. Using the function zero the attacker may obtain zero.
+attacker_bitstring(zero).
+
+4. The message (rpk(rskC[]),rpk(rskS[])) may be sent to the attacker at output {3}.
+attacker_bitstring((rpk(rskC[]),rpk(rskS[]))).
+
+5. By 4, the attacker may know (rpk(rskC[]),rpk(rskS[])).
+Using the function 2-proj-rsapk-rsapk-tuple the attacker may obtain rpk(rskS[]).
+attacker_rsapk(rpk(rskS[])).
+
+6. By 4, the attacker may know (rpk(rskC[]),rpk(rskS[])).
+Using the function 1-proj-rsapk-rsapk-tuple the attacker may obtain rpk(rskC[]).
+attacker_rsapk(rpk(rskC[])).
+
+7. Using the function uri the attacker may obtain uri.
+attacker_bitstring(uri).
+
+8. Using the function reqtag the attacker may obtain reqtag.
+attacker_bitstring(reqtag).
+
+9. By 8, the attacker may know reqtag.
+By 7, the attacker may know uri.
+By 6, the attacker may know rpk(rskC[]).
+By 5, the attacker may know rpk(rskS[]).
+By 3, the attacker may know zero.
+Using the function bitstring-bitstring-rsapk-rsapk-bitstring-tuple the attacker may obtain (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero).
+attacker_bitstring((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero)).
+
+10. By 9, the attacker may know (reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero).
+By 2, the attacker may know rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]).
+Using the function bitstring-bitstring-tuple the attacker may obtain ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])).
+attacker_bitstring(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[]))).
+
+11. The message lockToken may be sent on channel replayLock[] at output {4}.
+mess_bitstring(replayLock[],lockToken).
+
+12. The message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])) that the attacker may have by 10 may be received at input {130}.
+The message lockToken that may be sent on channel replayLock[] by 11 may be received at input {140}.
+We have 1 ≥ 1.
+So the message ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)) may be sent to the attacker at output {163}.
+attacker_bitstring(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6))).
+
+13. By 12, the attacker may know ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)).
+Using the function 2-proj-bitstring-bitstring-tuple the attacker may obtain rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6).
+attacker_bitstring(rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)).
+
+14. The message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])) that the attacker may have by 10 may be received at input {130}.
+The message lockToken that may be sent on channel replayLock[] by 11 may be received at input {140}.
+We have 1 ≥ 1.
+So the message ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)) may be sent to the attacker at output {163}.
+attacker_bitstring(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6))).
+
+15. By 14, the attacker may know ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)).
+Using the function 1-proj-bitstring-bitstring-tuple the attacker may obtain (rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]).
+attacker_bitstring((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[])).
+
+16. By 15, the attacker may know (rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]).
+Using the function 5-proj-bitstring-bitstring-rsapk-rsapk-bitstring-tuple the attacker may obtain id_3[].
+attacker_bitstring(id_3[]).
+
+17. Using the function rsptag the attacker may obtain rsptag.
+attacker_bitstring(rsptag).
+
+18. By 17, the attacker may know rsptag.
+By 7, the attacker may know uri.
+By 5, the attacker may know rpk(rskS[]).
+By 6, the attacker may know rpk(rskC[]).
+By 16, the attacker may know id_3[].
+Using the function bitstring-bitstring-rsapk-rsapk-bitstring-tuple the attacker may obtain (rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]).
+attacker_bitstring((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[])).
+
+19. By 18, the attacker may know (rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]).
+By 13, the attacker may know rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6).
+Using the function bitstring-bitstring-tuple the attacker may obtain ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)).
+attacker_bitstring(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6))).
+
+20. The message ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_4,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))))),rskS[])),rpk(rskC[]),encRand_6)) that the attacker may have by 19 may be received at input {24}.
+So the message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))) may be sent on channel d1[] at output {53}.
+mess_bitstring(d1[],(id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))))).
+
+21. The message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[])))),rskC[])),rpk(rskS[]),encRand[])) that the attacker may have by 10 may be received at input {130}.
+The message lockToken that may be sent on channel replayLock[] by 11 may be received at input {140}.
+We have 1 ≥ 1.
+So the message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),1) may be sent on channel d1_1[] at output {177}.
+mess_bitstring(d1_1[],(id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),1)).
+
+22. The message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))) that may be sent on channel d1[] by 20 may be received at input {62}.
+So the message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4)) may be sent to the attacker at output {78}.
+attacker_bitstring(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4))).
+
+23. By 22, the attacker may know ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4)).
+Using the function 2-proj-bitstring-bitstring-tuple the attacker may obtain rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4).
+attacker_bitstring(rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4)).
+
+24. By 8, the attacker may know reqtag.
+By 7, the attacker may know uri.
+By 6, the attacker may know rpk(rskC[]).
+By 5, the attacker may know rpk(rskS[]).
+By 16, the attacker may know id_3[].
+Using the function bitstring-bitstring-rsapk-rsapk-bitstring-tuple the attacker may obtain (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]).
+attacker_bitstring((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[])).
+
+25. By 24, the attacker may know (reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]).
+By 23, the attacker may know rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4).
+Using the function bitstring-bitstring-tuple the attacker may obtain ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4)).
+attacker_bitstring(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4))).
+
+26. The message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(a[]),b_2)),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2)))),1) that may be sent on channel d1_1[] by 21 may be received at input {188}.
+The message ((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),rsaenc(((renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),sig(((reqtag,uri,rpk(rskC[]),rpk(rskS[]),id_3[]),(renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2)))),rskC[])),rpk(rskS[]),encRand_4)) that the attacker may have by 25 may be received at input {194}.
+The message lockToken that may be sent on channel replayLock[] by 11 may be received at input {204}.
+We have 2 ≥ 2.
+So the message ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5)) may be sent to the attacker at output {227}.
+attacker_bitstring(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5))).
+
+27. By 26, the attacker may know ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5)).
+Using the function 2-proj-bitstring-bitstring-tuple the attacker may obtain rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5).
+attacker_bitstring(rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5)).
+
+28. By 18, the attacker may know (rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]).
+By 27, the attacker may know rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5).
+Using the function bitstring-bitstring-tuple the attacker may obtain ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5)).
+attacker_bitstring(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5))).
+
+29. The message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))) that may be sent on channel d1[] by 20 may be received at input {62}.
+The message ((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),rsaenc(((id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))),sig(((rsptag,uri,rpk(rskS[]),rpk(rskC[]),id_3[]),(id_3[],tok_5,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)),requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))))),rskS[])),rpk(rskC[]),encRand_5)) that the attacker may have by 28 may be received at input {79}.
+We have id_3[] ≠ zero.
+So the message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),c2s,ctx(hctx,nc_4,ns_5,id_3[],tok_5,2,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))) may be sent on channel d2_2 at output {108}.
+mess_bitstring(d2_2,(id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),c2s,ctx(hctx,nc_4,ns_5,id_3[],tok_5,2,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3)))))).
+
+30. The message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk[]),rho_2),shared(xp(b_2),a[])),c2s,ctx(hctx,nc[],ns_4,id_3[],tok_4,1,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc[],hpbytes(hp(hk[])),xp(a[]))),id_3[],tok_4,1,ns_4,hct(hp(hk[]),rho_2),xp(b_2))))) that may be sent on channel d1[] by 20 may be received at input {62}.
+The message (id_3[],shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_2),rho_3),shared(xp(a_2),b_3)),c2s,ctx(hctx,nc_4,ns_5,id_3[],tok_5,2,transcriptHash(requestHash(uri,rpk(rskC[]),rpk(rskS[]),renew,id_3[],ridRenew,env(hopn,v2,alg1,clienttype,2,nc_4,hpbytes(hp(hk_2)),xp(a_2))),id_3[],tok_5,2,ns_5,hct(hp(hk_2),rho_3),xp(b_3))))) that may be sent on channel d2_2 by 29 may be received at input {117}.
+So event ClientRenewed may be executed at {118}.
+event(ClientRenewed).
+
+31. By 30, event(ClientRenewed).
+The goal is reached, represented in the following fact:
+event(ClientRenewed).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new rskC: rsask creating rskC_2 at {1}
+
+new rskS: rsask creating rskS_2 at {2}
+
+out(net, (~M,~M_1)) with ~M = rpk(rskC_2), ~M_1 = rpk(rskS_2) at {3}
+
+new id_3: bitstring creating id_6 at {123}
+
+new d1_1: channel creating d1_2 at {124}
+
+new d1: channel creating d1_3 at {7}
+
+new nc: bitstring creating nc_5 at {13}
+
+new hk: hsk creating hk_3 at {14}
+
+new a: scalar creating a_3 at {15}
+
+event ClientStart(rpk(rskC_2),rpk(rskS_2),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))) at {21}
+
+new encRand: bitstring creating encRand_7 at {22}
+
+out(net, ((~M_2,~M_3,~M_4,~M_5,~M_6),~M_7)) with ~M_2 = reqtag, ~M_3 = uri, ~M_4 = rpk(rskC_2), ~M_5 = rpk(rskS_2), ~M_6 = zero, ~M_7 = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),sig(((reqtag,uri,rpk(rskC_2),rpk(rskS_2),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))),rskC_2)),rpk(rskS_2),encRand_7) at {23}
+
+in(net, ((reqtag,uri,~M,~M_1,zero),~M_7)) with ~M = rpk(rskC_2), ~M_1 = rpk(rskS_2), ~M_7 = rsaenc(((issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),sig(((reqtag,uri,rpk(rskC_2),rpk(rskS_2),zero),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))),rskC_2)),rpk(rskS_2),encRand_7) at {130}
+
+out(replayLock, lockToken) at {4} received at {140}
+
+get durableReplaySeen(=replayHash(rpk(rskC_2),rpk(rskS_2),env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))): else branch taken at {187}
+
+insert durableReplaySeen(replayHash(rpk(rskC_2),rpk(rskS_2),env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))) at {142}
+
+event ServerRequest(rpk(rskC_2),rpk(rskS_2),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3)))) at {144}
+
+new rho: bitstring creating rho_4 at {145}
+
+new b: scalar creating b_4 at {146}
+
+new ns_2: bitstring creating ns_6 at {147}
+
+new tok_2: bitstring creating tok_6 at {148}
+
+event ServerResponse(rpk(rskC_2),rpk(rskS_2),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))))) at {160}
+
+event ServerKey(rpk(rskC_2),rpk(rskS_2),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))),shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4))) at {161}
+
+new encRand_2: bitstring creating encRand_8 at {162}
+
+out(net, ((~M_8,~M_9,~M_10,~M_11,~M_12),~M_13)) with ~M_8 = rsptag, ~M_9 = uri, ~M_10 = rpk(rskS_2), ~M_11 = rpk(rskC_2), ~M_12 = id_6, ~M_13 = rsaenc(((id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))),sig(((rsptag,uri,rpk(rskS_2),rpk(rskC_2),id_6),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))))),rskS_2)),rpk(rskC_2),encRand_8) at {163}
+
+event SecretMS(shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4))) at {165}
+
+event SecretCSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {168}
+
+event SecretCEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {169}
+
+event SecretSSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {170}
+
+event SecretSEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {171}
+
+out(net, (~M_14,~M_15)) with ~M_14 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))), ~M_15 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))) at {172}
+
+out(net, ((~M_16,~M_17,~M_18,env(~M_19,~M_20,~M_21,~M_22,1,~M_23,hpbytes(~M_24),~M_25)),(~M_26,~M_27,~M_28,(env(~M_29,~M_30,~M_31,~M_32,1,~M_33,~M_34,~M_35),~M_36,~M_37)))) with ~M_16 = issue, ~M_17 = zero, ~M_18 = ridIssue, ~M_19 = hopn, ~M_20 = v2, ~M_21 = alg1, ~M_22 = clienttype, ~M_23 = nc_5, ~M_24 = hp(hk_3), ~M_25 = xp(a_3), ~M_26 = id_6, ~M_27 = tok_6, ~M_28 = ridIssue, ~M_29 = hopn, ~M_30 = v2, ~M_31 = alg1, ~M_32 = servertype, ~M_33 = ns_6, ~M_34 = hct(hp(hk_3),rho_4), ~M_35 = xp(b_4), ~M_36 = requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))), ~M_37 = mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))) at {164}
+
+in(net, ((rsptag,uri,~M_1,~M,~M_12),~M_13)) with ~M_1 = rpk(rskS_2), ~M = rpk(rskC_2), ~M_12 = id_6, ~M_13 = rsaenc(((id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))),sig(((rsptag,uri,rpk(rskS_2),rpk(rskC_2),id_6),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))))),rskS_2)),rpk(rskC_2),encRand_8) at {24}
+
+event ClientResponse(rpk(rskC_2),rpk(rskS_2),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))))) at {38}
+
+event ClientKey(rpk(rskC_2),rpk(rskS_2),(issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),(id_6,tok_6,ridIssue,(env(hopn,v2,alg1,servertype,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))),shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3))) at {39}
+
+event DataSentC(ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),clientPayload) at {54}
+
+out(net, (ctx(~M_38,~M_39,~M_40,~M_41,~M_42,1,~M_43),~M_44,~M_45,~M_46)) with ~M_38 = hctx, ~M_39 = nc_5, ~M_40 = ns_6, ~M_41 = id_6, ~M_42 = tok_6, ~M_43 = transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)), ~M_44 = id_6, ~M_45 = tok_6, ~M_46 = cbc(((id_6,tok_6,1,clientPayload),mac((id_6,tok_6,1,clientPayload),signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))))),encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))),ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {56}
+
+event SecretMS(shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3))) at {41}
+
+event SecretCSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {44}
+
+event SecretCEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {45}
+
+event SecretSSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {46}
+
+event SecretSEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {47}
+
+out(net, (~M_47,~M_48)) with ~M_47 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))), ~M_48 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_3),rho_4),hk_3),shared(xp(b_4),a_3)),s2c,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))))) at {48}
+
+out(net, ((~M_49,~M_50,~M_51,env(~M_52,~M_53,~M_54,~M_55,1,~M_56,hpbytes(~M_57),~M_58)),(~M_59,~M_60,~M_61,(env(~M_62,~M_63,~M_64,~M_65,1,~M_66,~M_67,~M_68),~M_69,~M_70)))) with ~M_49 = issue, ~M_50 = zero, ~M_51 = ridIssue, ~M_52 = hopn, ~M_53 = v2, ~M_54 = alg1, ~M_55 = clienttype, ~M_56 = nc_5, ~M_57 = hp(hk_3), ~M_58 = xp(a_3), ~M_59 = id_6, ~M_60 = tok_6, ~M_61 = ridIssue, ~M_62 = hopn, ~M_63 = v2, ~M_64 = alg1, ~M_65 = servertype, ~M_66 = ns_6, ~M_67 = hct(hp(hk_3),rho_4), ~M_68 = xp(b_4), ~M_69 = requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))), ~M_70 = mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))) at {40}
+
+out(d1_3, (id_6,shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(b_4),a_3)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))))) at {53} received at {62}
+
+new d2: channel creating d2_3 at {63}
+
+new nc_1: bitstring creating nc_6 at {68}
+
+new hk_1: hsk creating hk_4 at {69}
+
+new a_1: scalar creating a_4 at {70}
+
+event ClientStart(rpk(rskC_2),rpk(rskS_2),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))) at {76}
+
+new encRand_1: bitstring creating encRand_9 at {77}
+
+out(net, ((~M_71,~M_72,~M_73,~M_74,~M_75),~M_76)) with ~M_71 = reqtag, ~M_72 = uri, ~M_73 = rpk(rskC_2), ~M_74 = rpk(rskS_2), ~M_75 = id_6, ~M_76 = rsaenc(((renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),sig(((reqtag,uri,rpk(rskC_2),rpk(rskS_2),id_6),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))),rskC_2)),rpk(rskS_2),encRand_9) at {78}
+
+out(d1_2, (id_6,shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_3),rho_4),shared(xp(a_3),b_4)),c2s,ctx(hctx,nc_5,ns_6,id_6,tok_6,1,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),issue,zero,ridIssue,env(hopn,v2,alg1,clienttype,1,nc_5,hpbytes(hp(hk_3)),xp(a_3))),id_6,tok_6,1,ns_6,hct(hp(hk_3),rho_4),xp(b_4)))),1)) at {177} received at {188}
+
+new d2_1: channel creating d2_4 at {189}
+
+in(net, ((reqtag,uri,~M,~M_1,~M_12),~M_76)) with ~M = rpk(rskC_2), ~M_1 = rpk(rskS_2), ~M_12 = id_6, ~M_76 = rsaenc(((renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),sig(((reqtag,uri,rpk(rskC_2),rpk(rskS_2),id_6),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))),rskC_2)),rpk(rskS_2),encRand_9) at {194}
+
+out(replayLock, lockToken) at {143} received at {204}
+
+get durableReplaySeen(=replayHash(rpk(rskC_2),rpk(rskS_2),env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))): else branch taken at {251}
+
+insert durableReplaySeen(replayHash(rpk(rskC_2),rpk(rskS_2),env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))) at {206}
+
+event ServerRequest(rpk(rskC_2),rpk(rskS_2),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4)))) at {208}
+
+new rho_1: bitstring creating rho_5 at {209}
+
+new b_1: scalar creating b_5 at {210}
+
+new ns_3: bitstring creating ns_7 at {211}
+
+new tok_3: bitstring creating tok_7 at {212}
+
+event ServerResponse(rpk(rskC_2),rpk(rskS_2),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))))) at {224}
+
+event ServerKey(rpk(rskC_2),rpk(rskS_2),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))),shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5))) at {225}
+
+new encRand_3: bitstring creating encRand_10 at {226}
+
+out(net, ((~M_77,~M_78,~M_79,~M_80,~M_81),~M_82)) with ~M_77 = rsptag, ~M_78 = uri, ~M_79 = rpk(rskS_2), ~M_80 = rpk(rskC_2), ~M_81 = id_6, ~M_82 = rsaenc(((id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))),sig(((rsptag,uri,rpk(rskS_2),rpk(rskC_2),id_6),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))))),rskS_2)),rpk(rskC_2),encRand_10) at {227}
+
+event SecretMS(shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5))) at {229}
+
+event SecretCSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {232}
+
+event SecretCEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {233}
+
+event SecretSSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {234}
+
+event SecretSEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {235}
+
+out(net, (~M_83,~M_84)) with ~M_83 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))), ~M_84 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))) at {236}
+
+out(net, ((~M_85,~M_86,~M_87,env(~M_88,~M_89,~M_90,~M_91,2,~M_92,hpbytes(~M_93),~M_94)),(~M_95,~M_96,~M_97,(env(~M_98,~M_99,~M_100,~M_101,2,~M_102,~M_103,~M_104),~M_105,~M_106)))) with ~M_85 = renew, ~M_86 = id_6, ~M_87 = ridRenew, ~M_88 = hopn, ~M_89 = v2, ~M_90 = alg1, ~M_91 = clienttype, ~M_92 = nc_6, ~M_93 = hp(hk_4), ~M_94 = xp(a_4), ~M_95 = id_6, ~M_96 = tok_7, ~M_97 = ridRenew, ~M_98 = hopn, ~M_99 = v2, ~M_100 = alg1, ~M_101 = servertype, ~M_102 = ns_7, ~M_103 = hct(hp(hk_4),rho_5), ~M_104 = xp(b_5), ~M_105 = requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))), ~M_106 = mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))) at {228}
+
+in(net, ((rsptag,uri,~M_1,~M,~M_12),~M_82)) with ~M_1 = rpk(rskS_2), ~M = rpk(rskC_2), ~M_12 = id_6, ~M_82 = rsaenc(((id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))),sig(((rsptag,uri,rpk(rskS_2),rpk(rskC_2),id_6),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))))),rskS_2)),rpk(rskC_2),encRand_10) at {79}
+
+event ClientResponse(rpk(rskC_2),rpk(rskS_2),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))))) at {93}
+
+event ClientKey(rpk(rskC_2),rpk(rskS_2),(renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),(id_6,tok_7,ridRenew,(env(hopn,v2,alg1,servertype,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)),requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))),shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4))) at {94}
+
+event DataSentC(ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),clientPayload) at {109}
+
+out(net, (ctx(~M_107,~M_108,~M_109,~M_110,~M_111,2,~M_112),~M_113,~M_114,~M_115)) with ~M_107 = hctx, ~M_108 = nc_6, ~M_109 = ns_7, ~M_110 = id_6, ~M_111 = tok_7, ~M_112 = transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)), ~M_113 = id_6, ~M_114 = tok_7, ~M_115 = cbc(((id_6,tok_7,2,clientPayload),mac((id_6,tok_7,2,clientPayload),signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))))),encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))),ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {111}
+
+event SecretMS(shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4))) at {96}
+
+event SecretCSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {99}
+
+event SecretCEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {100}
+
+event SecretSSig(signing(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {101}
+
+event SecretSEnc(encryption(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {102}
+
+out(net, (~M_116,~M_117)) with ~M_116 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))), ~M_117 = ivfield(shakeKB(blockdomain,shakeMS(masterdomain,hdec(hct(hp(hk_4),rho_5),hk_4),shared(xp(b_5),a_4)),s2c,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))))) at {103}
+
+out(net, ((~M_118,~M_119,~M_120,env(~M_121,~M_122,~M_123,~M_124,2,~M_125,hpbytes(~M_126),~M_127)),(~M_128,~M_129,~M_130,(env(~M_131,~M_132,~M_133,~M_134,2,~M_135,~M_136,~M_137),~M_138,~M_139)))) with ~M_118 = renew, ~M_119 = id_6, ~M_120 = ridRenew, ~M_121 = hopn, ~M_122 = v2, ~M_123 = alg1, ~M_124 = clienttype, ~M_125 = nc_6, ~M_126 = hp(hk_4), ~M_127 = xp(a_4), ~M_128 = id_6, ~M_129 = tok_7, ~M_130 = ridRenew, ~M_131 = hopn, ~M_132 = v2, ~M_133 = alg1, ~M_134 = servertype, ~M_135 = ns_7, ~M_136 = hct(hp(hk_4),rho_5), ~M_137 = xp(b_5), ~M_138 = requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))), ~M_139 = mac((confirmTagDomain,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5))),shakeConf(confirmKeyDomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))) at {95}
+
+out(d2_3, (id_6,shakeKB(blockdomain,shakeMS(masterdomain,hss(hp(hk_4),rho_5),shared(xp(a_4),b_5)),c2s,ctx(hctx,nc_6,ns_7,id_6,tok_7,2,transcriptHash(requestHash(uri,rpk(rskC_2),rpk(rskS_2),renew,id_6,ridRenew,env(hopn,v2,alg1,clienttype,2,nc_6,hpbytes(hp(hk_4)),xp(a_4))),id_6,tok_7,2,ns_7,hct(hp(hk_4),rho_5),xp(b_5)))))) at {108} received at {117}
+
+event ClientRenewed at {118} (goal)
+
+The event ClientRenewed is executed at {118}.
+A trace has been found.
+RESULT not event(ClientRenewed) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not event(ClientRenewed) is false.
+
+--------------------------------------------------------------
+

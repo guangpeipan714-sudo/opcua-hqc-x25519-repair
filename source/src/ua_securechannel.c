@@ -19,6 +19,7 @@
 #include "ua_types_encoding_binary.h"
 #include "ua_util_internal.h"
 #ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+# include <open62541/plugin/pki_default.h>
 # include "ua_securitypolicy_hybrid.h"
 #endif
 #include "server/ua_session.h"
@@ -261,7 +262,7 @@ UA_StatusCode
 UA_SecureChannel_sendAsymmetricOPNMessage(UA_SecureChannel *channel,
                                           UA_UInt32 requestId, const void *content,
                                           const UA_DataType *contentType) {
-    UA_CHECK(channel->securityMode != UA_MESSAGESECURITYMODE_INVALID,
+    UA_CHECK(UA_SecureChannel_isValidSecurityMode(channel->securityMode),
              return UA_STATUSCODE_BADSECURITYMODEREJECTED);
 
     /* Can we use the connection manager? */
@@ -497,6 +498,8 @@ UA_MessageContext_begin(UA_MessageContext *mc, UA_SecureChannel *channel,
                         UA_UInt32 requestId, UA_MessageType messageType) {
     UA_CHECK(messageType == UA_MESSAGETYPE_MSG || messageType == UA_MESSAGETYPE_CLO,
              return UA_STATUSCODE_BADINTERNALERROR);
+    UA_CHECK(UA_SecureChannel_isValidSecurityMode(channel->securityMode),
+             return UA_STATUSCODE_BADSECURITYMODEREJECTED);
 
     UA_ConnectionManager *cm = channel->connectionManager;
     if(!UA_SecureChannel_isConnected(channel))
@@ -612,6 +615,27 @@ unpackPayloadOPN(UA_SecureChannel *channel, UA_Chunk *chunk) {
              &UA_TRANSPORT[UA_TRANSPORT_ASYMMETRICALGORITHMSECURITYHEADER], NULL);
     UA_CHECK_STATUS(res, return res);
 
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    const UA_String hybridUri = UA_STRING(UA_SECURITY_POLICY_HYBRID_URI);
+    const UA_Boolean repair = UA_HybridSecurityPolicy_isHybrid(channel->securityPolicy) ||
+        (!channel->securityPolicy &&
+         UA_String_equal(&asymHeader.securityPolicyUri, &hybridUri));
+    if(repair) {
+        if(!asymHeader.senderCertificate.data || asymHeader.senderCertificate.length == 0) {
+            res = UA_STATUSCODE_BADCERTIFICATEINVALID;
+            goto error;
+        }
+        UA_CertificateVerification permissive = {0};
+        UA_CertificateVerification_AcceptAll(&permissive);
+        const UA_CertificateVerification *configured = channel->certificateVerification;
+        if(!configured || !configured->verifyCertificate ||
+           configured->verifyCertificate == permissive.verifyCertificate) {
+            res = UA_STATUSCODE_BADCERTIFICATEUNTRUSTED;
+            goto error;
+        }
+    }
+#endif
+
     if(asymHeader.senderCertificate.length > 0) {
         if(channel->certificateVerification && channel->certificateVerification->verifyCertificate)
             res = channel->certificateVerification->
@@ -680,6 +704,8 @@ error:
 static UA_StatusCode
 unpackPayloadMSG(UA_SecureChannel *channel, UA_Chunk *chunk) {
     UA_CHECK_MEM(channel->securityPolicy, return UA_STATUSCODE_BADINTERNALERROR);
+    UA_CHECK(UA_SecureChannel_isValidSecurityMode(channel->securityMode),
+             return UA_STATUSCODE_BADSECURITYMODEREJECTED);
 
     UA_assert(chunk->bytes.length >= UA_SECURECHANNEL_MESSAGE_MIN_LENGTH);
     size_t offset = UA_SECURECHANNEL_MESSAGEHEADER_LENGTH; /* Skip the message header */

@@ -25,6 +25,10 @@
 #include "ua_services.h"
 #include "mp_printf.h"
 
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+# include "ua_securitypolicy_hybrid.h"
+#endif
+
 #define STARTCHANNELID 1
 #define STARTTOKENID 1
 
@@ -1045,8 +1049,21 @@ purgeFirstChannelWithoutSession(UA_BinaryProtocolManager *bpm) {
 static UA_StatusCode
 configServerSecureChannel(void *application, UA_SecureChannel *channel,
                           const UA_AsymmetricAlgorithmSecurityHeader *asymHeader) {
-    if(channel->securityPolicy)
+    if(channel->securityPolicy) {
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+        if(UA_HybridSecurityPolicy_isHybrid(channel->securityPolicy)) {
+            UA_StatusCode res =
+                UA_HybridSecurityPolicy_checkClientCertificateFormatAndUsage(
+                    &asymHeader->senderCertificate);
+            UA_CHECK_STATUS(res, return res);
+
+            UA_ByteString senderLeaf = getLeafCertificate(asymHeader->senderCertificate);
+            return channel->securityPolicy->channelModule.compareCertificate(
+                channel->channelContext, &senderLeaf);
+        }
+#endif
         return UA_STATUSCODE_GOOD;
+    }
 
     /* Iterate over available endpoints and choose the correct one */
     UA_Server *server = (UA_Server *)application;
@@ -1070,6 +1087,15 @@ configServerSecureChannel(void *application, UA_SecureChannel *channel,
 
     if(!securityPolicy)
         return UA_STATUSCODE_BADSECURITYPOLICYREJECTED;
+
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    if(UA_HybridSecurityPolicy_isHybrid(securityPolicy)) {
+        UA_StatusCode res =
+            UA_HybridSecurityPolicy_checkClientCertificateFormatAndUsage(
+                &asymHeader->senderCertificate);
+        UA_CHECK_STATUS(res, return res);
+    }
+#endif
 
     /* If the sender provides a chain of certificates then we shall extract the
      * ApplicationInstanceCertificate. and ignore the extra bytes. See also: OPC

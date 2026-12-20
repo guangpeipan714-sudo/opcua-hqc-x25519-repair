@@ -1,0 +1,458 @@
+{
+  "order_design": "one of each permutation, shuffled between complete blocks",
+  "script_sha256": "9f28ff03499c2baa0adf7c1008c1cab37b1e395942b1036ad3423451131fe135",
+  "replicate_blocks": 24,
+  "warmup_blocks": 2,
+  "order_seed": 20261217,
+  "endpoint": "opc.tcp://127.0.0.1:15974",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+  "logical_cpus": 32,
+  "cpufreq_visible": false,
+  "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "liboqs_git_revision": "fd44469daeffe6b28f031f54f9bb66cbae69a572",
+  "liboqs_archive_sha256": "204cb72d374ded64999a85ece8020bd70260edf76caa9650d568d084024f8da5",
+  "variant_library_sha256": {
+    "HQC-1": "584a18b88758939df16049f02dfeff287f23e9b345e69ea16aaf835951c0aa18",
+    "ML-KEM-512": "6a342c8584bac86b6564e463ec6ac15974206beb98dd8da059eb44bbf2a88384",
+    "ML-KEM-768": "52cb7861e49a7d84a67b28fec4de1c016c6441b754434b20c1005b5c1881fe49",
+    "ML-KEM-1024": "7915db960421820271aca30c31dd69542822943bb4ab8b60cd850d5828720872"
+  },
+  "sample_sha256": "3ec06e2980f94a4239d9c0c7b6b374bab4b38183996e65ae91be5a3acfc9b647",
+  "summary": {
+    "HQC-1": {
+      "issue_request_bytes": {
+        "mean": 4301,
+        "median": 4301.0,
+        "min": 4301,
+        "max": 4301
+      },
+      "issue_response_bytes": {
+        "mean": 6884,
+        "median": 6884.0,
+        "min": 6884,
+        "max": 6884
+      },
+      "renew_request_bytes": {
+        "mean": 4301,
+        "median": 4301.0,
+        "min": 4301,
+        "max": 4301
+      },
+      "renew_response_bytes": {
+        "mean": 6884,
+        "median": 6884.0,
+        "min": 6884,
+        "max": 6884
+      },
+      "channel_open_ms": {
+        "mean": 15.533245,
+        "median": 15.3648425,
+        "min": 14.756406,
+        "max": 17.008431
+      },
+      "session_activation_ms": {
+        "mean": 1.882642875,
+        "median": 1.8310564999999999,
+        "min": 1.418085,
+        "max": 2.318078
+      },
+      "full_connect_ms": {
+        "mean": 17.417656541666666,
+        "median": 17.409288,
+        "min": 16.389427,
+        "max": 19.270553
+      },
+      "renew_ms": {
+        "mean": 13.686325458333334,
+        "median": 13.53546,
+        "min": 12.776739,
+        "max": 14.915268
+      },
+      "first_post_renew_read_us": {
+        "mean": 197.88412499999998,
+        "median": 196.69150000000002,
+        "min": 133.734,
+        "max": 378.727
+      }
+    },
+    "ML-KEM-512": {
+      "issue_request_bytes": {
+        "mean": 2511,
+        "median": 2511.0,
+        "min": 2511,
+        "max": 2511
+      },
+      "issue_response_bytes": {
+        "mean": 2534,
+        "median": 2534.0,
+        "min": 2534,
+        "max": 2534
+      },
+      "renew_request_bytes": {
+        "mean": 2511,
+        "median": 2511.0,
+        "min": 2511,
+        "max": 2511
+      },
+      "renew_response_bytes": {
+        "mean": 2534,
+        "median": 2534.0,
+        "min": 2534,
+        "max": 2534
+      },
+      "channel_open_ms": {
+        "mean": 6.381366041666666,
+        "median": 6.438473999999999,
+        "min": 5.543765,
+        "max": 7.185032
+      },
+      "session_activation_ms": {
+        "mean": 1.6976627916666667,
+        "median": 1.603681,
+        "min": 1.297434,
+        "max": 2.391497
+      },
+      "full_connect_ms": {
+        "mean": 8.080877000000001,
+        "median": 8.070984500000002,
+        "min": 6.968961,
+        "max": 8.744895
+      },
+      "renew_ms": {
+        "mean": 3.8515670833333333,
+        "median": 3.8666445,
+        "min": 3.271373,
+        "max": 4.425218
+      },
+      "first_post_renew_read_us": {
+        "mean": 172.35225,
+        "median": 174.3845,
+        "min": 120.869,
+        "max": 291.161
+      }
+    },
+    "ML-KEM-768": {
+      "issue_request_bytes": {
+        "mean": 3023,
+        "median": 3023.0,
+        "min": 3023,
+        "max": 3023
+      },
+      "issue_response_bytes": {
+        "mean": 3046,
+        "median": 3046.0,
+        "min": 3046,
+        "max": 3046
+      },
+      "renew_request_bytes": {
+        "mean": 3023,
+        "median": 3023.0,
+        "min": 3023,
+        "max": 3023
+      },
+      "renew_response_bytes": {
+        "mean": 3046,
+        "median": 3046.0,
+        "min": 3046,
+        "max": 3046
+      },
+      "channel_open_ms": {
+        "mean": 7.055091916666667,
+        "median": 7.055873,
+        "min": 6.335404,
+        "max": 8.11404
+      },
+      "session_activation_ms": {
+        "mean": 1.72563275,
+        "median": 1.697905,
+        "min": 1.259014,
+        "max": 2.379074
+      },
+      "full_connect_ms": {
+        "mean": 8.783511208333334,
+        "median": 8.798948,
+        "min": 7.650836,
+        "max": 9.736331
+      },
+      "renew_ms": {
+        "mean": 4.781024875,
+        "median": 4.7217585,
+        "min": 4.112004,
+        "max": 6.091301
+      },
+      "first_post_renew_read_us": {
+        "mean": 195.186,
+        "median": 138.59199999999998,
+        "min": 120.438,
+        "max": 582.653
+      }
+    },
+    "ML-KEM-1024": {
+      "issue_request_bytes": {
+        "mean": 3536,
+        "median": 3536.0,
+        "min": 3536,
+        "max": 3536
+      },
+      "issue_response_bytes": {
+        "mean": 3559,
+        "median": 3559.0,
+        "min": 3559,
+        "max": 3559
+      },
+      "renew_request_bytes": {
+        "mean": 3536,
+        "median": 3536.0,
+        "min": 3536,
+        "max": 3536
+      },
+      "renew_response_bytes": {
+        "mean": 3559,
+        "median": 3559.0,
+        "min": 3559,
+        "max": 3559
+      },
+      "channel_open_ms": {
+        "mean": 7.83174525,
+        "median": 7.944674,
+        "min": 6.950797,
+        "max": 8.642851
+      },
+      "session_activation_ms": {
+        "mean": 1.5674300833333332,
+        "median": 1.562493,
+        "min": 1.251429,
+        "max": 2.017439
+      },
+      "full_connect_ms": {
+        "mean": 9.400594666666667,
+        "median": 9.360514,
+        "min": 8.610652,
+        "max": 10.063401
+      },
+      "renew_ms": {
+        "mean": 5.579450208333333,
+        "median": 5.6216085,
+        "min": 5.094795,
+        "max": 6.100098
+      },
+      "first_post_renew_read_us": {
+        "mean": 177.47208333333333,
+        "median": 177.6255,
+        "min": 123.704,
+        "max": 284.018
+      }
+    }
+  },
+  "paired_hqc_minus_mlkem": {
+    "issue_request_bytes": {
+      "ML-KEM-512": {
+        "mean": 1790,
+        "pointwise_95_ci": [
+          1790.0,
+          1790.0
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 1278,
+        "pointwise_95_ci": [
+          1278.0,
+          1278.0
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 765,
+        "pointwise_95_ci": [
+          765.0,
+          765.0
+        ]
+      }
+    },
+    "issue_response_bytes": {
+      "ML-KEM-512": {
+        "mean": 4350,
+        "pointwise_95_ci": [
+          4350.0,
+          4350.0
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 3838,
+        "pointwise_95_ci": [
+          3838.0,
+          3838.0
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 3325,
+        "pointwise_95_ci": [
+          3325.0,
+          3325.0
+        ]
+      }
+    },
+    "renew_request_bytes": {
+      "ML-KEM-512": {
+        "mean": 1790,
+        "pointwise_95_ci": [
+          1790.0,
+          1790.0
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 1278,
+        "pointwise_95_ci": [
+          1278.0,
+          1278.0
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 765,
+        "pointwise_95_ci": [
+          765.0,
+          765.0
+        ]
+      }
+    },
+    "renew_response_bytes": {
+      "ML-KEM-512": {
+        "mean": 4350,
+        "pointwise_95_ci": [
+          4350.0,
+          4350.0
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 3838,
+        "pointwise_95_ci": [
+          3838.0,
+          3838.0
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 3325,
+        "pointwise_95_ci": [
+          3325.0,
+          3325.0
+        ]
+      }
+    },
+    "channel_open_ms": {
+      "ML-KEM-512": {
+        "mean": 9.151878958333333,
+        "pointwise_95_ci": [
+          8.861190214366973,
+          9.442567702299693
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 8.478153083333334,
+        "pointwise_95_ci": [
+          8.132401171981371,
+          8.823904994685297
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 7.70149975,
+        "pointwise_95_ci": [
+          7.39851360995227,
+          8.00448589004773
+        ]
+      }
+    },
+    "session_activation_ms": {
+      "ML-KEM-512": {
+        "mean": 0.18498008333333335,
+        "pointwise_95_ci": [
+          -0.02636742205946835,
+          0.39632758872613505
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 0.157010125,
+        "pointwise_95_ci": [
+          -0.023801212765470647,
+          0.33782146276547065
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 0.3152127916666667,
+        "pointwise_95_ci": [
+          0.14946153508437432,
+          0.4809640482489591
+        ]
+      }
+    },
+    "full_connect_ms": {
+      "ML-KEM-512": {
+        "mean": 9.336779541666667,
+        "pointwise_95_ci": [
+          8.953456004857753,
+          9.720103078475582
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 8.634145333333333,
+        "pointwise_95_ci": [
+          8.21886122359763,
+          9.049429443069036
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 8.017061875,
+        "pointwise_95_ci": [
+          7.667733878300398,
+          8.366389871699601
+        ]
+      }
+    },
+    "renew_ms": {
+      "ML-KEM-512": {
+        "mean": 9.834758375,
+        "pointwise_95_ci": [
+          9.59702826266102,
+          10.07248848733898
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 8.905300583333332,
+        "pointwise_95_ci": [
+          8.630875363653312,
+          9.179725803013353
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 8.10687525,
+        "pointwise_95_ci": [
+          7.820077594281406,
+          8.393672905718594
+        ]
+      }
+    },
+    "first_post_renew_read_us": {
+      "ML-KEM-512": {
+        "mean": 25.531874999999996,
+        "pointwise_95_ci": [
+          -4.140838248228217,
+          55.204588248228205
+        ]
+      },
+      "ML-KEM-768": {
+        "mean": 2.6981249999999957,
+        "pointwise_95_ci": [
+          -59.2076929702887,
+          64.60394297028868
+        ]
+      },
+      "ML-KEM-1024": {
+        "mean": 20.412041666666667,
+        "pointwise_95_ci": [
+          -7.502704488418466,
+          48.3267878217518
+        ]
+      }
+    }
+  }
+}

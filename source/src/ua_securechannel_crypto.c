@@ -406,8 +406,9 @@ UA_StatusCode
 signAndEncryptAsym(UA_SecureChannel *channel, size_t preSignLength,
                    UA_ByteString *buf, size_t securityHeaderLength,
                    size_t totalLength) {
-    if(channel->securityMode != UA_MESSAGESECURITYMODE_SIGN &&
-       channel->securityMode != UA_MESSAGESECURITYMODE_SIGNANDENCRYPT)
+    if(!UA_SecureChannel_isValidSecurityMode(channel->securityMode))
+        return UA_STATUSCODE_BADSECURITYMODEREJECTED;
+    if(channel->securityMode == UA_MESSAGESECURITYMODE_NONE)
         return UA_STATUSCODE_GOOD;
 
     /* Sign message */
@@ -439,6 +440,8 @@ UA_StatusCode
 signAndEncryptSym(UA_MessageContext *messageContext,
                   size_t preSigLength, size_t totalLength) {
     const UA_SecureChannel *channel = messageContext->channel;
+    if(!UA_SecureChannel_isValidSecurityMode(channel->securityMode))
+        return UA_STATUSCODE_BADSECURITYMODEREJECTED;
     if(channel->securityMode == UA_MESSAGESECURITYMODE_NONE)
         return UA_STATUSCODE_GOOD;
 
@@ -561,21 +564,22 @@ decryptAndVerifyChunk(const UA_SecureChannel *channel,
                       const UA_SecurityPolicyCryptoModule *cryptoModule,
                       UA_MessageType messageType, UA_ByteString *chunk,
                       size_t offset) {
+    if(!UA_SecureChannel_isValidReceiveSecurityMode(channel->securityMode,
+                                                   channel->state, messageType))
+        return UA_STATUSCODE_BADSECURITYMODEREJECTED;
+
+    UA_Boolean asymmetric = (messageType == UA_MESSAGETYPE_OPN);
+    if(!asymmetric && channel->securityMode == UA_MESSAGESECURITYMODE_NONE)
+        return UA_STATUSCODE_GOOD;
+
     /* Decrypt the chunk */
     UA_StatusCode res = UA_STATUSCODE_GOOD;
-    if(channel->securityMode == UA_MESSAGESECURITYMODE_SIGNANDENCRYPT ||
-       messageType == UA_MESSAGETYPE_OPN) {
+    if(asymmetric || channel->securityMode == UA_MESSAGESECURITYMODE_SIGNANDENCRYPT) {
         UA_ByteString cipher = {chunk->length - offset, chunk->data + offset};
         res = cryptoModule->encryptionAlgorithm.decrypt(channel->channelContext, &cipher);
         UA_CHECK_STATUS(res, return res);
         chunk->length = cipher.length + offset;
     }
-
-    /* Does the message have a signature? */
-    if(channel->securityMode != UA_MESSAGESECURITYMODE_SIGN &&
-       channel->securityMode != UA_MESSAGESECURITYMODE_SIGNANDENCRYPT &&
-       messageType != UA_MESSAGETYPE_OPN)
-        return UA_STATUSCODE_GOOD;
 
     /* Verify the chunk signature */
     size_t sigsize = cryptoModule->signatureAlgorithm.
@@ -588,8 +592,7 @@ decryptAndVerifyChunk(const UA_SecureChannel *channel,
     /* Compute the padding if the payload as encrypted */
     size_t padSize = 0;
     if(channel->securityMode == UA_MESSAGESECURITYMODE_SIGNANDENCRYPT ||
-       (messageType == UA_MESSAGETYPE_OPN &&
-        cryptoModule->encryptionAlgorithm.uri.length > 0)) {
+       (asymmetric && cryptoModule->encryptionAlgorithm.uri.length > 0)) {
         padSize = decodePadding(channel, cryptoModule, chunk, sigsize);
         UA_LOG_TRACE_CHANNEL(channel->securityPolicy->logger, channel,
                              "Calculated padding size to be %lu",

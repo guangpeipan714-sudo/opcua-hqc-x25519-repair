@@ -16,6 +16,10 @@
 #include "ua_server_internal.h"
 #include "ua_services.h"
 
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+# include "ua_securitypolicy_hybrid.h"
+#endif
+
 /* Delayed callback to free the session memory */
 static void
 removeSessionCallback(UA_Server *server, session_list_entry *entry) {
@@ -294,18 +298,25 @@ Service_CreateSession(UA_Server *server, UA_SecureChannel *channel,
         return;
     }
 
+    UA_StatusCode applicationUriStatus = UA_STATUSCODE_GOOD;
+#ifdef UA_ENABLE_HYBRID_SECURITYPOLICY
+    if(UA_HybridSecurityPolicy_isHybrid(channel->securityPolicy)) {
+        applicationUriStatus = UA_HybridSecurityPolicy_verifyApplicationUri(
+            &request->clientCertificate, &request->clientDescription.applicationUri);
+    } else
+#endif
     if(request->clientCertificate.length > 0) {
         UA_CertificateVerification *cv = &server->config.sessionPKI;
-        response->responseHeader.serviceResult =
-            cv->verifyApplicationURI(cv, &request->clientCertificate,
-                                     &request->clientDescription.applicationUri);
-        if(response->responseHeader.serviceResult != UA_STATUSCODE_GOOD) {
-            UA_LOG_WARNING_CHANNEL(server->config.logging, channel,
-                                   "The client's ApplicationURI did not match the certificate");
-            server->serverDiagnosticsSummary.securityRejectedSessionCount++;
-            server->serverDiagnosticsSummary.rejectedSessionCount++;
-            return;
-        }
+        applicationUriStatus = cv->verifyApplicationURI(
+            cv, &request->clientCertificate, &request->clientDescription.applicationUri);
+    }
+    if(applicationUriStatus != UA_STATUSCODE_GOOD) {
+        response->responseHeader.serviceResult = applicationUriStatus;
+        UA_LOG_WARNING_CHANNEL(server->config.logging, channel,
+                               "The client's ApplicationURI did not match the certificate");
+        server->serverDiagnosticsSummary.securityRejectedSessionCount++;
+        server->serverDiagnosticsSummary.rejectedSessionCount++;
+        return;
     }
 
     /* Create the Session */

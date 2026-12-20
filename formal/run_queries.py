@@ -43,7 +43,8 @@ SIGNATURES = {
     "Q17": ("event(ServerRenewed)",),
 }
 RENEWAL = {"Q16": ("ClientRenewed", "ClientStart"), "Q17": ("ServerRenewed", "ServerRequest")}
-STATUSES = ("PASS", "COUNTEREXAMPLE", "INCONCLUSIVE", "TIMEOUT/UNKNOWN", "NOT_RUN", "MODEL_ERROR")
+STATUSES = ("PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN")
+RENEWAL_KEYS = {"Q16": "ClientKey", "Q17": "ServerKey"}
 QUERY = re.compile(r"^query[ \t]+[\s\S]*?\.", re.MULTILINE)
 TRACE_FOUND = "A trace has been found."
 TRACE_HEADER = "A more detailed output of the traces is available with"
@@ -182,10 +183,12 @@ def validate_manifest(manifest, requested):
 def renewal_witness(query_id, stdout):
     """Return line numbers only for an actual reconstructed target execution."""
     goal, origin = RENEWAL[query_id]
-    lines = stdout.splitlines()
+    key = RENEWAL_KEYS[query_id]
+    lines = [line.strip() for line in stdout.splitlines()]
     last_trace_header = 0
     goal_pattern = re.compile(rf"^event {goal}(?:\(\))? at \{{\d+\}} in copy (.+?) \(goal\)$")
     origin_pattern = re.compile(rf"^event {origin}\(.*,\((issue|renew),.*\)\) at \{{\d+\}} in copy (.+)$")
+    key_pattern = re.compile(rf"^event {key}\(.*\) at \{{\d+\}} in copy (.+)$")
     for position, line in enumerate(lines):
         if line == TRACE_HEADER:
             last_trace_header = position + 1
@@ -193,16 +196,27 @@ def renewal_witness(query_id, stdout):
             continue
         earlier = lines[last_trace_header:position]
         by_copy = {}
+        key_by_copy = {}
         for index, trace_line in enumerate(earlier, last_trace_header + 1):
             event = origin_pattern.fullmatch(trace_line)
             if event:
                 mode, role_copy = event.groups()
                 by_copy.setdefault(role_copy, {}).setdefault(mode, index)
+            installed = key_pattern.fullmatch(trace_line)
+            if installed:
+                key_by_copy.setdefault(installed[1], []).append(index)
             reached = goal_pattern.fullmatch(trace_line)
             if reached:
                 phases = by_copy.get(reached[1], {})
-                if "issue" in phases and "renew" in phases and phases["issue"] < phases["renew"] < index:
-                    return {"issue_line": phases["issue"], "renew_line": phases["renew"],
+                if "issue" not in phases or "renew" not in phases:
+                    continue
+                issue, renew = phases["issue"], phases["renew"]
+                keys = key_by_copy.get(reached[1], [])
+                first_key = next((line for line in keys if issue < line < renew), None)
+                second_key = next((line for line in keys if renew < line < index), None)
+                if first_key and second_key:
+                    return {"issue_line": issue, "renew_line": renew, "key_event": key,
+                            "issue_key_line": first_key, "renew_key_line": second_key,
                             "goal_line": index, "trace_found_line": position + 1}
     return None
 
@@ -221,16 +235,21 @@ def interpret(query_id, exit_code, stop, stdout, stderr):
     trace = TRACE_FOUND in stdout.splitlines()
     witness = renewal_witness(query_id, stdout) if query_id in RENEWAL and trace else None
 
+    diagnostic = None
     if stop == "wall_clock_limit":
-        status, reason = "TIMEOUT/UNKNOWN", "180 s wall-clock limit reached"
+        diagnostic = "TIMEOUT"
+        status, reason = "INCONCLUSIVE", f"{WALL_LIMIT} s wall-clock limit reached"
     elif stop == "working_set_limit":
-        status, reason = "INCONCLUSIVE", "5500 MiB peak working set limit exceeded"
+        status, reason = "INCONCLUSIVE", f"{MAX_PEAK // MIB} MiB peak working set limit exceeded"
+    elif stop == "host_available_memory_limit":
+        status, reason = "INCONCLUSIVE", "available host memory fell below 512 MiB"
     elif stop == "working_set_unavailable":
         status, reason = "INCONCLUSIVE", "could not measure process working set"
     elif exit_code != 0:
         messages = stdout + "\n" + stderr
         if re.search(r"(?im)^(?:Error:|File .+ line \d+|.*(?:Syntax|Type) error)", messages):
-            status, reason = "MODEL_ERROR", "ProVerif reported a model parse or type error"
+            diagnostic = "MODEL_ERROR"
+            status, reason = "FAIL", "ProVerif reported a model parse or type error"
         else:
             status, reason = "INCONCLUSIVE", f"ProVerif terminated with exit code {exit_code}"
     elif len(results) != 1 or len(target_results) != 1:
@@ -243,11 +262,15 @@ def interpret(query_id, exit_code, stop, stdout, stderr):
     elif raw_truth == "true":
         status, reason = "PASS", "target returned true"
     elif raw_truth == "false" and trace:
-        status, reason = "COUNTEREXAMPLE", "target returned false with reconstructed symbolic trace"
+        diagnostic = "COUNTEREXAMPLE"
+        status, reason = "FAIL", "target returned false with reconstructed symbolic trace"
     else:
         status, reason = "INCONCLUSIVE", "no decisive result with the required evidence"
-    return dict(status=status, reason=reason, raw_truth=raw_truth,
-                trace_reconstructed=trace, renewal_trace_confirmed=bool(witness))
+    if status == "INCONCLUSIVE" and diagnostic is None:
+        diagnostic = "UNKNOWN" if stop is None else stop.upper()
+    return dict(status=status, diagnostic=diagnostic, reason=reason, raw_truth=raw_truth,
+                trace_reconstructed=trace, renewal_trace_confirmed=bool(witness),
+                renewal_witness=witness)
 
 
 def execute(item, model, tool, tool_hash, batch):
@@ -256,8 +279,7 @@ def execute(item, model, tool, tool_hash, batch):
                   wall_seconds=None, peak_working_set_bytes=None, raw_truth=None,
                   trace_reconstructed=False, renewal_trace_confirmed=False, started_utc=None)
     solver_started = False
-    # Analyze solver output in temporary streams and discard it on close.
-    with TemporaryFile("w+b") as out, TemporaryFile("w+b") as err:
+    with TemporaryFile("w+b", dir=batch) as out, TemporaryFile("w+b", dir=batch) as err:
         guard = {"id": query_id, "checked_utc": utc_now(), "min_available_bytes": MIN_AVAILABLE}
         blockers = []
         try:
@@ -265,7 +287,7 @@ def execute(item, model, tool, tool_hash, batch):
             guard.update(available_bytes=memory.available_physical, total_bytes=memory.total_physical)
             if memory.available_physical < MIN_AVAILABLE:
                 blockers.append(
-                    f"Windows available physical memory {memory.available_physical / MIB:.2f} MiB < 6000 MiB"
+                    f"Windows available physical memory {memory.available_physical / MIB:.2f} MiB < {MIN_AVAILABLE // MIB} MiB"
                 )
         except OSError:
             blockers.append("Windows memory check failed")
@@ -299,6 +321,9 @@ def execute(item, model, tool, tool_hash, batch):
                             if peak > MAX_PEAK:
                                 stop = "working_set_limit"
                                 break
+                        if physical_memory().available_physical < 512 * MIB:
+                            stop = "host_available_memory_limit"
+                            break
                         if elapsed >= WALL_LIMIT:
                             stop = "wall_clock_limit"
                             break
@@ -327,6 +352,8 @@ def execute(item, model, tool, tool_hash, batch):
         out.seek(0)
         err.seek(0)
         stdout, stderr = out.read(), err.read()
+    (batch / f"{query_id}.stdout.log").write_bytes(stdout)
+    (batch / f"{query_id}.stderr.log").write_bytes(stderr)
     record.update(finished_utc=utc_now(), guard_check=guard, stdout_sha256=sha256(stdout).hexdigest(),
                   stderr_sha256=sha256(stderr).hexdigest())
     if solver_started:
@@ -334,16 +361,28 @@ def execute(item, model, tool, tool_hash, batch):
                                 stdout.decode("utf-8", errors="replace"),
                                 stderr.decode("utf-8", errors="replace")))
     guard["solver_started"] = solver_started
+    record["stdout"] = (batch / f"{query_id}.stdout.log").relative_to(ROOT).as_posix()
+    record["stderr"] = (batch / f"{query_id}.stderr.log").relative_to(ROOT).as_posix()
     write_json(batch / f"{query_id}.result.json", record)
     return record
 
 
 def main():
+    global MIN_AVAILABLE, MAX_PEAK, WALL_LIMIT
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--proverif", type=Path, help="Path to the pinned Windows ProVerif 2.05 executable")
     parser.add_argument("--check-models", action="store_true", help="Check inputs without running ProVerif")
     parser.add_argument("--only", nargs="+", choices=tuple(SIGNATURES))
+    parser.add_argument("--min-available-mib", type=int, default=MIN_AVAILABLE // MIB)
+    parser.add_argument("--max-working-set-mib", type=int, default=MAX_PEAK // MIB)
+    parser.add_argument("--wall-seconds", type=int, default=WALL_LIMIT)
     args = parser.parse_args()
+    if (args.max_working_set_mib < 1 or args.wall_seconds < 1 or
+            args.min_available_mib < args.max_working_set_mib + 500):
+        parser.error("Leave at least 500 MiB of host memory above the solver cap.")
+    MIN_AVAILABLE = args.min_available_mib * MIB
+    MAX_PEAK = args.max_working_set_mib * MIB
+    WALL_LIMIT = args.wall_seconds
     manifest_path = ROOT / "model_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     jobs = validate_manifest(manifest, args.only or SIGNATURES)
@@ -373,6 +412,7 @@ def main():
             "proverif_version": TOOL_VERSION, "max_workers": 1, "jobs": [item for item, _ in jobs],
             "wall_limit_seconds": WALL_LIMIT, "peak_working_set_limit_bytes": MAX_PEAK,
             "min_available_memory_bytes": MIN_AVAILABLE,
+            "ocamlrunparam": os.environ.get("OCAMLRUNPARAM"),
         })
         records = []
         for item, model in jobs:
@@ -383,6 +423,7 @@ def main():
             counts = Counter(record["status"] for record in records)
             write_json(batch / "results.json", {
                 "records": records, "counts": {status: counts[status] for status in STATUSES},
+                "diagnostic_counts": dict(Counter(r.get("diagnostic") for r in records if r.get("diagnostic"))),
                 "finished_utc": utc_now() if len(records) == len(jobs) else None,
             })
             wall = result["wall_seconds"]

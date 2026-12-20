@@ -1,92 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 856.25" width="457.79519685pt" height="391.98713730pt" role="img" aria-labelledby="title description">
-<title id="title">Symbolic Repair model and correspondence events</title>
-<desc id="description">The two model roles exchange OPN and MSG over public net. Event labels mark where the archived correspondence queries attach. These queries were not run.</desc>
-<g fill="#000000" font-family="Arial, sans-serif">
-<rect width="1000" height="856.25" fill="#ffffff"/>
-<line x1="235" y1="50" x2="235" y2="833" stroke="#000000" stroke-width="1"/>
-<rect x="157.5" y="3" width="155" height="47" fill="#ffffff" stroke="#000000" stroke-width="1.06"/>
-<text x="235" y="31.2" font-size="14.1" text-anchor="middle" font-weight="700">ClientRound (C)</text>
-<rect x="203" y="833" width="64" height="15" fill="#000000" stroke="none" stroke-width="0.8"/>
-<line x1="765" y1="50" x2="765" y2="833" stroke="#000000" stroke-width="1"/>
-<rect x="687.5" y="3" width="155" height="47" fill="#ffffff" stroke="#000000" stroke-width="1.06"/>
-<text x="765" y="31.2" font-size="14.1" text-anchor="middle" font-weight="700">ServerRound (S)</text>
-<rect x="733" y="833" width="64" height="15" fill="#000000" stroke="none" stroke-width="0.8"/>
-<rect x="99" y="61" width="272" height="29" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="235" y="80.19" font-size="13.4" text-anchor="middle" font-weight="400">RSA identity skC, pkC; trusts pkS</text>
-<rect x="99" y="61" width="272" height="29" fill="none" stroke="#777777" stroke-width="0.73"/>
-<rect x="629" y="61" width="272" height="29" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="765" y="80.19" font-size="13.4" text-anchor="middle" font-weight="400">RSA identity skS, pkS; trusts pkC</text>
-<rect x="629" y="61" width="272" height="29" fill="none" stroke="#777777" stroke-width="0.73"/>
-<rect x="26" y="107" width="418" height="102.5" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="235" y="121.94" font-size="13.4" text-anchor="middle" font-weight="400">Fresh nc and X25519 scalar a</text>
-<rect x="26" y="127.5" width="418" height="20.5" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
-<text x="235" y="142.44" font-size="13.4" text-anchor="middle" font-weight="400">Fresh HQC key hk; export hp(hk)</text>
-<text x="235" y="162.94" font-size="13.4" text-anchor="middle" font-weight="400">q = (mode, oldid, rid, ec)</text>
-<rect x="26" y="168.5" width="418" height="20.5" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="235" y="183.44" font-size="13.4" text-anchor="middle" font-weight="400">qhash = requestHash(uri, pkC, pkS, mode, oldid, rid, ec)</text>
-<text x="235" y="203.94" font-size="13.4" text-anchor="middle" font-weight="700">event ClientStart(pkC, pkS, q)</text>
-<rect x="26" y="107" width="418" height="102.5" fill="none" stroke="#777777" stroke-width="0.73"/>
-<line x1="235" y1="237" x2="274" y2="237" stroke="#000000" stroke-width="0.96"/>
-<line x1="726" y1="237" x2="765" y2="237" stroke="#000000" stroke-width="0.96"/>
-<path d="M 765,237 756.7,231.5 756.7,242.5 Z" fill="#000000"/>
-<text x="500" y="233" font-size="13.4" text-anchor="middle"><tspan font-weight="700">OPN Req.</tspan> = [hq, rsaenc((q, sig((hq, q), skC)), pkS, encRand)]</text>
-<text x="500" y="249" font-size="13" text-anchor="middle" font-weight="400">hq = (reqtag, uri, pkC, pkS, oldid)</text>
-<rect x="528" y="262" width="466" height="211.9" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="761" y="274.735" font-size="13.1" text-anchor="middle" font-weight="400">(q, sigq) = rsadec(eq, skS); verify(sigq, pkC) = (hq, q)</text>
-<text x="761" y="291.035" font-size="13.1" text-anchor="middle" font-weight="400">Match header, mode and channel; require g &gt; previousg</text>
-<rect x="528" y="294.6" width="466" height="16.3" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="761" y="307.335" font-size="13.1" text-anchor="middle" font-weight="400">Recompute qhash; derive replaykey</text>
-<text x="761" y="323.635" font-size="13.1" text-anchor="middle" font-weight="400">Under replayLock, reject a seen replaykey or insert it</text>
-<text x="761" y="339.935" font-size="13.1" text-anchor="middle" font-weight="700">event ServerRequest(pkC, pkS, q)</text>
-<rect x="528" y="343.5" width="466" height="16.3" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
-<text x="761" y="356.235" font-size="13.1" text-anchor="middle" font-weight="400">ct = hct(hpkC, rho); h = hss(hpkC, rho)</text>
-<text x="761" y="372.535" font-size="13.1" text-anchor="middle" font-weight="400">x = shared(apub, b); fresh ns and tok</text>
-<rect x="528" y="376.1" width="466" height="16.3" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="761" y="388.835" font-size="13.1" text-anchor="middle" font-weight="400">ms = shakeMS(masterdomain, h, x); th = transcriptHash(...)</text>
-<rect x="528" y="392.4" width="466" height="16.3" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="761" y="405.135" font-size="13.1" text-anchor="middle" font-weight="400">confkey = shakeConf(confirmKeyDomain, ms, th)</text>
-<rect x="528" y="408.7" width="466" height="16.3" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="761" y="421.435" font-size="13.1" text-anchor="middle" font-weight="400">serverProof = mac((confirmTagDomain, th), confkey)</text>
-<text x="761" y="437.735" font-size="13.1" text-anchor="middle" font-weight="400">r = (id, tok, rid, es); es carries qhash and serverProof</text>
-<text x="761" y="454.035" font-size="13.1" text-anchor="middle" font-weight="700">event ServerResponse(pkC, pkS, r)</text>
-<text x="761" y="470.335" font-size="13.1" text-anchor="middle" font-weight="700">event ServerKey(pkC, pkS, q, r, ms)</text>
-<rect x="528" y="262" width="466" height="211.9" fill="none" stroke="#777777" stroke-width="0.73"/>
-<line x1="235" y1="498" x2="274" y2="498" stroke="#000000" stroke-width="0.96"/>
-<line x1="726" y1="498" x2="765" y2="498" stroke="#000000" stroke-width="0.96"/>
-<path d="M 235,498 243.3,492.5 243.3,503.5 Z" fill="#000000"/>
-<text x="500" y="494" font-size="13.4" text-anchor="middle"><tspan font-weight="700">OPN Rsp.</tspan> = [hr, rsaenc((r, sig((hr, r), skS)), pkC, encRand)]</text>
-<text x="500" y="510" font-size="13" text-anchor="middle" font-weight="400">hr = (rsptag, uri, pkS, pkC, id)</text>
-<rect x="6" y="525" width="456" height="132" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="234" y="537.835" font-size="13.1" text-anchor="middle" font-weight="400">(r, sigr) = rsadec(er, skC); verify(sigr, pkS) = (hr, r)</text>
-<text x="234" y="554.335" font-size="13.1" text-anchor="middle" font-weight="400">Match rid, channel, generation and qhash</text>
-<rect x="6" y="558" width="456" height="16.5" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
-<text x="234" y="570.835" font-size="13.1" text-anchor="middle" font-weight="400">h = hdec(ct, hk)</text>
-<text x="234" y="587.335" font-size="13.1" text-anchor="middle" font-weight="400">x = shared(bpub, a)</text>
-<rect x="6" y="591" width="456" height="16.5" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="234" y="603.835" font-size="13.1" text-anchor="middle" font-weight="400">Recompute ms, th and confkey; verify serverProof</text>
-<text x="234" y="620.335" font-size="13.1" text-anchor="middle" font-weight="700">event ClientResponse(pkC, pkS, r)</text>
-<text x="234" y="636.835" font-size="13.1" text-anchor="middle" font-weight="700">event ClientKey(pkC, pkS, q, r, ms)</text>
-<rect x="6" y="640.5" width="456" height="16.5" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="234" y="653.335" font-size="13.1" text-anchor="middle" font-weight="400">Derive c2s and s2c key blocks from context</text>
-<rect x="6" y="525" width="456" height="132" fill="none" stroke="#777777" stroke-width="0.73"/>
-<rect x="594" y="525" width="342" height="23" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<rect x="594" y="525" width="342" height="23" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
-<text x="765" y="541.19" font-size="13.4" text-anchor="middle" font-weight="400">Derive c2s and s2c key blocks from context</text>
-<rect x="594" y="525" width="342" height="23" fill="none" stroke="#777777" stroke-width="0.73"/>
-<line x1="235" y1="687" x2="765" y2="687" stroke="#000000" stroke-width="0.96"/>
-<path d="M 765,687 756.7,681.5 756.7,692.5 Z" fill="#000000"/>
-<text x="500" y="678" font-size="13.6" text-anchor="middle" font-weight="700">New-token MSG (c2s): context and CBC-protected payload</text>
-<rect x="608" y="702" width="314" height="35.6" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="765" y="715.59" font-size="13.4" text-anchor="middle" font-weight="400">Verify c2s MAC; match (id, tok, g)</text>
-<text x="765" y="733.39" font-size="13.4" text-anchor="middle" font-weight="400">event DataAcceptS(context, m)</text>
-<rect x="608" y="702" width="314" height="35.6" fill="none" stroke="#777777" stroke-width="0.73"/>
-<line x1="765" y1="768" x2="235" y2="768" stroke="#000000" stroke-width="0.96"/>
-<path d="M 235,768 243.3,762.5 243.3,773.5 Z" fill="#000000"/>
-<text x="500" y="759" font-size="13.6" text-anchor="middle" font-weight="700">New-token MSG (s2c): context and CBC-protected payload</text>
-<rect x="77" y="783" width="316" height="35.6" fill="#ffffff" stroke="none" stroke-width="0.8"/>
-<text x="235" y="796.59" font-size="13.4" text-anchor="middle" font-weight="400">Verify s2c MAC; match (id, tok, g)</text>
-<text x="235" y="814.39" font-size="13.4" text-anchor="middle" font-weight="400">event DataAcceptC(context, m)</text>
-<rect x="77" y="783" width="316" height="35.6" fill="none" stroke="#777777" stroke-width="0.73"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1113.12" viewBox="0 0 1000 1113.12" role="img">
+<title>Correspondence events in the replicated model</title>
+<rect width="1000" height="1113.12" fill="#ffffff"/>
+<path id="L_Client_Server_0" d="M 235 308.1 H 274 M 726 308.1 H 765 M 765 308.1 L 756.7 300.95 V 315.25 Z" stroke="#000000" stroke-width="0.88" stroke-dasharray="0" fill="#000000"/>
+<path id="L_Server_Client_0" d="M 765 647.4 H 726 M 274 647.4 H 235 M 235 647.4 L 243.3 640.25 V 654.55 Z" stroke="#000000" stroke-width="0.88" stroke-dasharray="0" fill="#000000"/>
+<path id="L_Client_Server_2" d="M 235 893.1 H 765 M 765 893.1 L 756.7 885.95 V 900.25 Z" stroke="#000000" stroke-width="0.88" stroke-dasharray="0" fill="#000000"/>
+<path id="L_Server_Client_2" d="M 765 998.4 H 235 M 235 998.4 L 243.3 991.25 V 1005.55 Z" stroke="#000000" stroke-width="0.88" stroke-dasharray="0" fill="#000000"/>
+<path id="L_Client_ClientEnd_0" d="M 235 65 V 1082.9" stroke="#000000" stroke-width="1" stroke-dasharray="0" fill="none"/>
+<path id="L_Server_ServerEnd_0" d="M 765 65 V 1082.9" stroke="#000000" stroke-width="1" stroke-dasharray="0" fill="none"/>
+<g id="Message1">
+<text xml:space="preserve" x="289.491" y="302.497" font-family="Arial" font-size="17.5" font-weight="700" font-style="normal" fill="#000000" transform="translate(289.491 0) scale(0.85808 1) translate(-289.491 0)">OPN Req.<tspan x="370.209" y="302.497" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000"> = [hq, rsaenc((q, sig((hq, q), rskC)), rpkS, encRand)]</tspan></text>
+<text xml:space="preserve" x="365.533" y="323.294" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">hq = (reqtag, uri, rpkC, rpkS, oldid)</text>
+</g>
+<g id="Message2">
+<text xml:space="preserve" x="290.783" y="641.794" font-family="Arial" font-size="17.5" font-weight="700" font-style="normal" fill="#000000" transform="translate(290.783 0) scale(0.88629 1) translate(-290.783 0)">OPN Rsp.<tspan x="371.501" y="641.794" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000"> = [hr, rsaenc((r, sig((hr, r), rskS)), rpkC, encRand)]</tspan></text>
+<text xml:space="preserve" x="379.642" y="662.591" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">hr = (rsptag, uri, rpkS, rpkC, id)</text>
+</g>
+<g id="Message3">
+<text xml:space="preserve" x="289.61" y="881.392" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000" transform="translate(289.61 0) scale(0.92537 1) translate(-289.61 0)">New-token MSG (c2s) with context and protected data</text>
+</g>
+<g id="Message4">
+<text xml:space="preserve" x="289.61" y="986.691" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000" transform="translate(289.61 0) scale(0.92537 1) translate(-289.61 0)">New-token MSG (s2c) with context and protected data</text>
+</g>
+<g id="Client">
+<rect x="157.503" y="3.9" width="154.999" height="61.099" fill="#ffffff"/>
+<text xml:space="preserve" x="164.988" y="40.9" font-family="Arial" font-size="18.4" font-weight="700" font-style="normal" fill="#000000">ClientRound (C)</text>
+<rect x="157.503" y="3.9" width="154.999" height="61.099" fill="none" stroke="#000000" stroke-width="1"/>
+</g>
+<g id="Server">
+<rect x="687.498" y="3.9" width="154.998" height="61.099" fill="#ffffff"/>
+<text xml:space="preserve" x="692.404" y="40.9" font-family="Arial" font-size="18.4" font-weight="700" font-style="normal" fill="#000000">ServerRound (S)</text>
+<rect x="687.498" y="3.9" width="154.998" height="61.099" fill="none" stroke="#000000" stroke-width="1"/>
+</g>
+<g id="ClientEnd">
+<rect x="203.003" y="1082.89" width="63.999" height="19.5" fill="#000000"/>
+</g>
+<g id="ServerEnd">
+<rect x="732.998" y="1082.89" width="63.999" height="19.5" fill="#000000"/>
+</g>
+<g id="ClientTrust">
+<rect x="99.004" y="79.299" width="271.997" height="37.7" fill="#ffffff"/>
+<text xml:space="preserve" x="124.144" y="103.299" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">RSA: rskC, rpkC; trusts rpkS</text>
+<rect x="99.004" y="79.299" width="271.997" height="37.7" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="ServerTrust">
+<rect x="628.999" y="79.299" width="271.997" height="37.7" fill="#ffffff"/>
+<text xml:space="preserve" x="654.624" y="103.299" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">RSA: rskS, rpkS; trusts rpkC</text>
+<rect x="628.999" y="79.299" width="271.997" height="37.7" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="ClientStart">
+<rect x="26.005" y="139.099" width="417.996" height="133.249" fill="#ffffff"/>
+<text xml:space="preserve" x="118.254" y="158.099" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Fresh nc and X25519 scalar a</text>
+<rect x="26.005" y="165.739" width="417.996" height="26.64" fill="#ffeeaa"/>
+<text xml:space="preserve" x="106.629" y="184.739" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Fresh HQC key hk; export hp(hk)</text>
+<text xml:space="preserve" x="140.41" y="211.379" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">q = (mode, oldid, rid, ec)</text>
+<rect x="26.005" y="219.02" width="417.996" height="26.64" fill="#e3dedb"/>
+<text xml:space="preserve" x="30.507" y="238.02" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000" transform="translate(30.507 0) scale(0.91313 1) translate(-30.507 0)">qhash = requestHash(uri, rpkC, rpkS, mode, oldid, rid, ec)</text>
+<text xml:space="preserve" x="103.035" y="264.66" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ClientStart(rpkC, rpkS, q)</text>
+<rect x="26.005" y="139.099" width="417.996" height="133.249" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="ServerRound">
+<rect x="528" y="340.597" width="465.996" height="275.467" fill="#ffffff"/>
+<text xml:space="preserve" x="548.984" y="356.597" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">(q, sigq) = rsadec(eq, rskS); verify(sigq, rpkC) = (hq, q)</text>
+<text xml:space="preserve" x="548.187" y="377.784" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Match header, mode, channel and check g &gt; previousg</text>
+<rect x="528" y="382.971" width="465.996" height="21.187" fill="#e3dedb"/>
+<text xml:space="preserve" x="621.405" y="398.971" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Recompute qhash; derive replaykey</text>
+<text xml:space="preserve" x="560.624" y="420.159" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Hold replayLock, reject duplicate or insert replaykey</text>
+<text xml:space="preserve" x="611.202" y="441.346" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ServerRequest(rpkC, rpkS, q)</text>
+<rect x="528" y="446.533" width="465.996" height="21.187" fill="#ffeeaa"/>
+<text xml:space="preserve" x="611.702" y="462.533" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">ct = hct(hpkC, rho); h = hss(hpkC, rho)</text>
+<text xml:space="preserve" x="617.749" y="483.721" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">x = shared(apub, b); fresh ns and tok</text>
+<rect x="528" y="488.908" width="465.996" height="21.187" fill="#e3dedb"/>
+<text xml:space="preserve" x="532.488" y="504.908" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000" transform="translate(532.488 0) scale(0.99346 1) translate(-532.488 0)">ms = shakeMS(masterdomain, h, x); th = transcriptHash(...)</text>
+<rect x="528" y="510.095" width="465.996" height="21.187" fill="#e3dedb"/>
+<text xml:space="preserve" x="570.609" y="526.095" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">confkey = shakeConf(confirmKeyDomain, ms, th)</text>
+<rect x="528" y="531.282" width="465.996" height="21.187" fill="#e3dedb"/>
+<text xml:space="preserve" x="557.484" y="547.282" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">serverProof = mac((confirmTagDomain, th), confkey)</text>
+<text xml:space="preserve" x="556.499" y="568.47" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">r = (id, tok, rid, es); es carries qhash and serverProof</text>
+<text xml:space="preserve" x="605.765" y="589.657" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ServerResponse(rpkC, rpkS, r)</text>
+<text xml:space="preserve" x="604.28" y="610.844" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ServerKey(rpkC, rpkS, q, r, ms)</text>
+<rect x="528" y="340.597" width="465.996" height="275.467" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="ClientFinish">
+<rect x="6.005" y="682.493" width="455.996" height="171.598" fill="#ffffff"/>
+<text xml:space="preserve" x="35.629" y="698.493" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">(r, sigr) = rsadec(er, rskC); verify(sigr, rpkS) = (hr, r)</text>
+<text xml:space="preserve" x="72.988" y="719.931" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Match rid, channel, generation and qhash</text>
+<rect x="6.005" y="725.368" width="455.996" height="21.437" fill="#ffeeaa"/>
+<text xml:space="preserve" x="173.441" y="741.368" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">h = hdec(ct, hk)</text>
+<text xml:space="preserve" x="157.878" y="762.805" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">x = shared(bpub, a)</text>
+<rect x="6.005" y="768.243" width="455.996" height="21.437" fill="#e3dedb"/>
+<text xml:space="preserve" x="39.958" y="784.243" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Recompute ms, th and confkey; verify serverProof</text>
+<text xml:space="preserve" x="81.754" y="805.68" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ClientResponse(rpkC, rpkS, r)</text>
+<text xml:space="preserve" x="80.27" y="827.117" font-family="Arial" font-size="17.8" font-weight="700" font-style="normal" fill="#000000">event ClientKey(rpkC, rpkS, q, r, ms)</text>
+<rect x="6.005" y="832.555" width="455.996" height="21.437" fill="#e3dedb"/>
+<text xml:space="preserve" x="103.66" y="848.555" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Derive both directional key blocks</text>
+<rect x="6.005" y="682.493" width="455.996" height="171.598" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="ServerFinish">
+<rect x="593.999" y="682.493" width="341.997" height="29.9" fill="#ffffff"/>
+<rect x="593.999" y="682.493" width="341.997" height="29.89" fill="#e3dedb"/>
+<text xml:space="preserve" x="634.655" y="702.493" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Derive both directional key blocks</text>
+<rect x="593.999" y="682.493" width="341.997" height="29.9" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="DataAcceptS">
+<rect x="607.999" y="912.591" width="313.997" height="46.28" fill="#ffffff"/>
+<text xml:space="preserve" x="635.171" y="929.591" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Verify c2s MAC; match (id, tok, g)</text>
+<text xml:space="preserve" x="643.889" y="952.716" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">event DataAcceptS(context, m)</text>
+<rect x="607.999" y="912.591" width="313.997" height="46.28" fill="none" stroke="#777777" stroke-width="0.73"/>
+</g>
+<g id="DataAcceptC">
+<rect x="77.004" y="1017.89" width="315.997" height="46.28" fill="#ffffff"/>
+<text xml:space="preserve" x="105.176" y="1034.89" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">Verify s2c MAC; match (id, tok, g)</text>
+<text xml:space="preserve" x="113.426" y="1058.015" font-family="Arial" font-size="17.5" font-weight="400" font-style="normal" fill="#000000">event DataAcceptC(context, m)</text>
+<rect x="77.004" y="1017.89" width="315.997" height="46.28" fill="none" stroke="#777777" stroke-width="0.73"/>
 </g>
 </svg>

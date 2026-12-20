@@ -4,9 +4,11 @@
 #include "ua_securitypolicy_hybrid.h"
 
 #include <openssl/crypto.h>
+#include <limits.h>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 #include <openssl/x509.h>
+#include <openssl/x509v3.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -369,6 +371,90 @@ UA_HybridSecurityPolicy_deleteChannelContext(UA_HybridChannelContext *c) {
 UA_HybridSecurityState
 UA_HybridSecurityPolicy_getChannelState(const UA_HybridChannelContext *c) {
     return c ? c->state : UA_HYBRID_STATE_UNINITIALIZED;
+}
+
+static UA_StatusCode
+checkCertificateFormatAndUsage(const UA_ByteString *certificateChain,
+                               uint32_t requiredExtendedUsage) {
+    if(!certificateChain || !certificateChain->data || certificateChain->length == 0 ||
+       certificateChain->length > LONG_MAX)
+        return UA_STATUSCODE_BADCERTIFICATEINVALID;
+
+    /* Validate the complete DER sequence before accepting the leaf's role. */
+    const unsigned char *position = certificateChain->data;
+    const unsigned char *end = position + certificateChain->length;
+    UA_Boolean validLeafUsage = false;
+    while(position < end) {
+        UA_Boolean isLeaf = (position == certificateChain->data);
+        X509 *certificate = d2i_X509(NULL, &position, (long)(end - position));
+        if(!certificate)
+            return UA_STATUSCODE_BADCERTIFICATEINVALID;
+        if(isLeaf) {
+            const uint32_t requiredKeyUsage = KU_DIGITAL_SIGNATURE | KU_NON_REPUDIATION |
+                KU_KEY_ENCIPHERMENT | KU_DATA_ENCIPHERMENT;
+            const uint32_t flags = X509_get_extension_flags(certificate);
+            /* OpenSSL treats an absent usage extension as unrestricted. */
+            EVP_PKEY *key = X509_get0_pubkey(certificate);
+            validLeafUsage = key && EVP_PKEY_base_id(key) == EVP_PKEY_RSA &&
+                !(flags & EXFLAG_INVALID) &&
+                (flags & EXFLAG_KUSAGE) && (flags & EXFLAG_XKUSAGE) &&
+                (X509_get_key_usage(certificate) & requiredKeyUsage) == requiredKeyUsage &&
+                (X509_get_extended_key_usage(certificate) & requiredExtendedUsage);
+        }
+        X509_free(certificate);
+    }
+    return validLeafUsage ? UA_STATUSCODE_GOOD : UA_STATUSCODE_BADCERTIFICATEUSENOTALLOWED;
+}
+
+UA_StatusCode
+UA_HybridSecurityPolicy_checkServerCertificateFormatAndUsage(
+    const UA_ByteString *certificateChain) {
+    return checkCertificateFormatAndUsage(certificateChain, XKU_SSL_SERVER);
+}
+
+UA_StatusCode
+UA_HybridSecurityPolicy_checkClientCertificateFormatAndUsage(
+    const UA_ByteString *certificateChain) {
+    return checkCertificateFormatAndUsage(certificateChain, XKU_SSL_CLIENT);
+}
+
+UA_StatusCode
+UA_HybridSecurityPolicy_verifyApplicationUri(const UA_ByteString *certificateChain,
+                                             const UA_String *expectedUri) {
+    if(!expectedUri || !expectedUri->data || expectedUri->length == 0 ||
+       memchr(expectedUri->data, 0, expectedUri->length))
+        return UA_STATUSCODE_BADCERTIFICATEURIINVALID;
+    if(!certificateChain || !certificateChain->data || certificateChain->length == 0 ||
+       certificateChain->length > LONG_MAX)
+        return UA_STATUSCODE_BADCERTIFICATEINVALID;
+
+    /* The sender's chain is leaf first. Only the leaf identifies the peer. */
+    const unsigned char *position = certificateChain->data;
+    X509 *leaf = d2i_X509(NULL, &position, (long)certificateChain->length);
+    if(!leaf)
+        return UA_STATUSCODE_BADCERTIFICATEINVALID;
+    GENERAL_NAMES *names = X509_get_ext_d2i(leaf, NID_subject_alt_name, NULL, NULL);
+    X509_free(leaf);
+    if(!names)
+        return UA_STATUSCODE_BADCERTIFICATEURIINVALID;
+
+    unsigned uriCount = 0;
+    UA_Boolean match = false;
+    for(int i = 0; i < sk_GENERAL_NAME_num(names); ++i) {
+        const GENERAL_NAME *name = sk_GENERAL_NAME_value(names, i);
+        if(name->type != GEN_URI)
+            continue;
+        if(++uriCount != 1)
+            break;
+        const ASN1_IA5STRING *uri = name->d.uniformResourceIdentifier;
+        const int length = ASN1_STRING_length(uri);
+        const unsigned char *data = ASN1_STRING_get0_data(uri);
+        match = length > 0 && (size_t)length == expectedUri->length &&
+            memcmp(data, expectedUri->data, (size_t)length) == 0;
+    }
+    GENERAL_NAMES_free(names);
+    return (uriCount == 1 && match) ? UA_STATUSCODE_GOOD :
+        UA_STATUSCODE_BADCERTIFICATEURIINVALID;
 }
 
 UA_Boolean

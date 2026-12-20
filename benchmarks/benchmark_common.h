@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <sys/resource.h>
 
-#define BENCHMARK_SERVER_URL "opc.tcp://127.0.0.1:4870"
+#define BENCHMARK_SERVER_URL "opc.tcp://127.0.0.1:15870"
 #define BENCHMARK_TEMPERATURE_NODE_ID "Motor1.Temperature"
 #define BENCHMARK_PAYLOAD_NODE_ID "Benchmark.Payload"
 

@@ -1,0 +1,76 @@
+{
+  "z3": "5.5.0",
+  "proverif_sha256": "702273912616a46919d5a2ecd0c5465cffdea9ff66296171d44d01d1700b8894",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "script_sha256": "fd872adb458a53545a508d9c157c73de9931ca5b3b5b009ab3e58c7ac06dd258",
+  "invariant": {
+    "base": "unsat",
+    "step_acquire": "unsat",
+    "enabled_acquire": "sat",
+    "step_present": "unsat",
+    "enabled_present": "sat",
+    "step_absent": "unsat",
+    "enabled_absent": "sat",
+    "step_release_hit": "unsat",
+    "enabled_release_hit": "sat",
+    "step_insert": "unsat",
+    "enabled_insert": "sat",
+    "step_fresh_marker": "unsat",
+    "enabled_fresh_marker": "sat",
+    "step_emit_marker": "unsat",
+    "enabled_emit_marker": "sat",
+    "step_release_success": "unsat",
+    "enabled_release_success": "sat",
+    "step_other": "unsat",
+    "enabled_other": "sat",
+    "two_markers_for_one_key": "unsat",
+    "one_completed_reservation": "sat",
+    "double_marker_control": "sat",
+    "double_emit_breaks_induction": "sat"
+  },
+  "process_check": "erase 3 marker annotations to recover each original model",
+  "assumption_exported_to_proverif": "axiom x:bitstring,y:bitstring,z:bitstring; event(Stored(x,y)) && event(Stored(x,z)) ==> y=z.",
+  "runs": {
+    "baseline": {
+      "input": "Q08",
+      "source_sha256": "afdf230acee226aa6ffd50de227d35d42cf8e807a7cf1f7cac1eaf3d0e9127c6",
+      "model_sha256": "afdf230acee226aa6ffd50de227d35d42cf8e807a7cf1f7cac1eaf3d0e9127c6",
+      "log_sha256": "df6183a04e2c3a39a6b867b0eec5776d70636cf1c173003373606bd23e793195",
+      "seconds": 9.257,
+      "results": [
+        "RESULT inj-event(ServerRequest(c,s,q_4)) ==> inj-event(ClientStart(c,s,q_4)) cannot be proved.",
+        "RESULT (but event(ServerRequest(c,s,q_4)) ==> event(ClientStart(c,s,q_4)) is true.)"
+      ]
+    },
+    "composed": {
+      "input": "Q08",
+      "source_sha256": "afdf230acee226aa6ffd50de227d35d42cf8e807a7cf1f7cac1eaf3d0e9127c6",
+      "model_sha256": "e286e62f18e6bb60de4416229a09ebe0242e6debff94795eb94a15f929506c33",
+      "log_sha256": "68dd0f2cd5025e8f92fb5b309af4f2b0c3e467d305c0cd8959166225a68465d4",
+      "seconds": 10.575,
+      "results": [
+        "RESULT inj-event(ServerRequest(c,s,q_4)) ==> inj-event(ClientStart(c,s,q_4)) is true."
+      ]
+    },
+    "client": {
+      "input": "Q16",
+      "source_sha256": "174558ba7fc934e130c85e75159faa2c83768f5ffa29841e897968bb25950cfd",
+      "model_sha256": "621f6c78030eb32dd0f8de8f9cb46fda718da04a264dc7316634759095df2758",
+      "log_sha256": "f884ed328b2c258b0e8a824e1a1aaae48bd34ccf2ba0b8fdced284bf6171cfa1",
+      "seconds": 9.734,
+      "results": [
+        "RESULT not event(ClientRenewed) is false."
+      ]
+    },
+    "server": {
+      "input": "Q17",
+      "source_sha256": "a41026391eabdc9756559a632923c39dbdd12efa8e8e20fc9de041861a224087",
+      "model_sha256": "35b2f51b814b37779717c77fabf17497a73acb75157ba9a0791c67f20f89be32",
+      "log_sha256": "531ee536d920474194d4ad1dfd0bae89316a9b8f694f88c3d0f1caf4ec777c04",
+      "seconds": 9.861,
+      "results": [
+        "RESULT not event(ServerRenewed) is false."
+      ]
+    }
+  }
+}

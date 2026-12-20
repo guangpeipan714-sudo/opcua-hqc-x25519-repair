@@ -1,0 +1,5 @@
+phase,policy,condition,metric,unit,n,mean,median,sd,minimum,maximum,p95,p99,ci95_low,ci95_high,success_rate,ci_scope,evidence_scope
+end_to_end,Aes128,default,sc_connect_to_open_ms,ms,10,4.4591431,4.3447145,0.3969365284406871,3.82068,5.042444,5.00077805,5.03411081,4.175191813122604,4.743094386877397,1.0,independent case/run,independent case/run
+end_to_end,Aes256,default,sc_connect_to_open_ms,ms,10,4.4410624,4.3386935,0.37486307106972044,3.923844,5.251794,5.0109278999999995,5.2036207800000005,4.172901513292982,4.709223286707018,1.0,independent case/run,independent case/run
+end_to_end,Basic,default,sc_connect_to_open_ms,ms,10,4.4040053,4.411125500000001,0.511411489198723,3.777197,5.032851,5.03261655,5.03280411,4.038163559376317,4.769847040623683,1.0,independent case/run,independent case/run
+end_to_end,Hybrid,default,sc_connect_to_open_ms,ms,10,20.386200199999998,20.2551135,0.4762005614243274,19.514236,21.196358,21.01693535,21.16047347,20.04554683972761,20.726853560272385,1.0,independent case/run,independent case/run

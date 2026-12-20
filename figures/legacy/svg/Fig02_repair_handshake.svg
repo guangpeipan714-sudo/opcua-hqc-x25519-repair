@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 896.667" width="457.79519685pt" height="410.48984577pt" role="img" aria-labelledby="title description">
+<title id="title">Repair OpenSecureChannel and token transition</title>
+<desc id="description">HQC-128 and X25519 are carried inside the nonce ByteStrings of the conventional RSA-protected OPN body. A new-token MSG follows in each direction.</desc>
+<g fill="#000000" font-family="Arial, sans-serif">
+<rect width="1000" height="896.667" fill="#ffffff"/>
+<line x1="2" y1="147" x2="563.5" y2="147" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="830.5" y1="147" x2="998" y2="147" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="2" y1="147" x2="2" y2="669" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="998" y1="147" x2="998" y2="669" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="2" y1="669" x2="998" y2="669" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<text x="697" y="151.25" font-size="13.2" text-anchor="middle" font-weight="700">OpenSecureChannel (ISSUE or RENEW)</text>
+<line x1="2" y1="677" x2="631" y2="677" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="763" y1="677" x2="998" y2="677" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="2" y1="677" x2="2" y2="868" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="998" y1="677" x2="998" y2="868" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<line x1="2" y1="868" x2="998" y2="868" stroke="#000000" stroke-width="0.78" stroke-dasharray="1.05 1.75"/>
+<text x="697" y="681.25" font-size="13.2" text-anchor="middle" font-weight="700">New-token MSG</text>
+<line x1="164" y1="50" x2="164" y2="877" stroke="#000000" stroke-width="1"/>
+<rect x="84.5" y="3" width="159" height="47" fill="#ffffff" stroke="#000000" stroke-width="1.06"/>
+<text x="164" y="31.2" font-size="14.1" text-anchor="middle" font-weight="700">OPC UA Client</text>
+<rect x="130.5" y="877" width="67" height="16" fill="#000000" stroke="none" stroke-width="0.8"/>
+<line x1="504" y1="50" x2="504" y2="877" stroke="#000000" stroke-width="1"/>
+<rect x="424" y="3" width="160" height="47" fill="#ffffff" stroke="#000000" stroke-width="1.06"/>
+<text x="504" y="31.2" font-size="14.1" text-anchor="middle" font-weight="700">DiscoveryEndpoint</text>
+<rect x="470.5" y="877" width="67" height="16" fill="#000000" stroke="none" stroke-width="0.8"/>
+<line x1="844" y1="50" x2="844" y2="877" stroke="#000000" stroke-width="1"/>
+<rect x="764.5" y="3" width="159" height="47" fill="#ffffff" stroke="#000000" stroke-width="1.06"/>
+<text x="844" y="31.2" font-size="14.1" text-anchor="middle" font-weight="700">OPC UA Server</text>
+<rect x="810.5" y="877" width="67" height="16" fill="#000000" stroke="none" stroke-width="0.8"/>
+<line x1="164" y1="85" x2="504" y2="85" stroke="#000000" stroke-width="0.96"/>
+<path d="M 504,85 495.7,79.5 495.7,90.5 Z" fill="#000000"/>
+<text x="190" y="76" font-size="13.6" text-anchor="start" font-weight="700">GetEndpoints Request</text>
+<line x1="504" y1="126" x2="164" y2="126" stroke="#000000" stroke-width="0.96"/>
+<path d="M 164,126 172.3,120.5 172.3,131.5 Z" fill="#000000"/>
+<text x="479" y="117" font-size="13.6" text-anchor="end" font-weight="700">GetEndpoints Response</text>
+<rect x="6" y="153" width="279" height="100" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="12" y="167.69" font-size="13.4" text-anchor="start" font-weight="400">Verify server certificate; select Repair policy</text>
+<rect x="6" y="173" width="279" height="20" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
+<text x="12" y="187.69" font-size="13.4" text-anchor="start" font-weight="400">Generate HQC key pair</text>
+<text x="12" y="207.69" font-size="13.4" text-anchor="start" font-weight="400">Generate X25519 key pair</text>
+<text x="12" y="227.69" font-size="13.4" text-anchor="start" font-weight="400">Generate <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%">C</tspan> and advance generation g</text>
+<rect x="6" y="233" width="279" height="20" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="12" y="247.69" font-size="13.4" text-anchor="start" font-weight="400">Bind Q and record pending RequestId</text>
+<rect x="6" y="153" width="279" height="100" fill="none" stroke="#777777" stroke-width="0.73" stroke-dasharray="1.05 1.75"/>
+<line x1="164" y1="286" x2="182" y2="286" stroke="#000000" stroke-width="0.96"/>
+<line x1="318" y1="286" x2="844" y2="286" stroke="#000000" stroke-width="0.96"/>
+<path d="M 844,286 835.7,280.5 835.7,291.5 Z" fill="#000000"/>
+<text x="192" y="271" font-size="13.6" text-anchor="start" font-weight="700">OpenSecureChannel Request</text>
+<rect x="192" y="278" width="126" height="127.2" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="198" y="293.203" font-size="13.15" text-anchor="start" font-weight="400">Message header</text>
+<line x1="192" y1="299.2" x2="318" y2="299.2" stroke="#777777" stroke-width="0.58"/>
+<text x="198" y="314.403" font-size="13.15" text-anchor="start" font-weight="400">Security header</text>
+<line x1="192" y1="320.4" x2="318" y2="320.4" stroke="#777777" stroke-width="0.58"/>
+<text x="198" y="335.603" font-size="13.15" text-anchor="start" font-weight="400">Sequence header</text>
+<line x1="192" y1="341.6" x2="318" y2="341.6" stroke="#777777" stroke-width="0.58"/>
+<text x="198" y="356.803" font-size="13.15" text-anchor="start" font-weight="400">Message body</text>
+<line x1="192" y1="362.8" x2="318" y2="362.8" stroke="#777777" stroke-width="0.58"/>
+<text x="198" y="378.003" font-size="13.15" text-anchor="start" font-weight="400">Padding</text>
+<line x1="192" y1="384" x2="318" y2="384" stroke="#777777" stroke-width="0.58"/>
+<text x="198" y="399.203" font-size="13.15" text-anchor="start" font-weight="400">RSA signature</text>
+<rect x="192" y="278" width="126" height="127.2" fill="none" stroke="#777777" stroke-width="0.73"/>
+<line x1="186.8" y1="278.6" x2="186.8" y2="383.5" stroke="#000000" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="180.7" y1="320.9" x2="180.7" y2="404.7" stroke="#000000" stroke-width="1.25" stroke-dasharray="8.3 3.4 1.8 3.4"/>
+<line x1="318" y1="309.8" x2="340" y2="309.8" stroke="#777777" stroke-width="0.72"/>
+<rect x="340" y="300" width="143" height="20" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="346" y="314.585" font-size="13.1" text-anchor="start" font-weight="400">Client certificate</text>
+<rect x="340" y="300" width="143" height="20" fill="none" stroke="#777777" stroke-width="0.73"/>
+<line x1="318" y1="352.2" x2="340" y2="352.2" stroke="#777777" stroke-width="0.72"/>
+<rect x="340" y="337.4" width="156" height="94" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="346" y="351.385" font-size="13.1" text-anchor="start" font-weight="400">Type, mode and lifetime</text>
+<text x="346" y="370.185" font-size="13.1" text-anchor="start" font-weight="400">clientNonce (HOPN)</text>
+<line x1="340" y1="375" x2="496" y2="375" stroke="#777777" stroke-width="0.58"/>
+<text x="355" y="388.985" font-size="13.1" text-anchor="start" font-weight="400">Header (g) and <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%">C</tspan></text>
+<rect x="340" y="393.8" width="156" height="18.8" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
+<text x="355" y="407.785" font-size="13.1" text-anchor="start" font-weight="400">HQC public key</text>
+<text x="355" y="426.585" font-size="13.1" text-anchor="start" font-weight="400">X25519 public key</text>
+<rect x="340" y="337.4" width="156" height="94" fill="none" stroke="#777777" stroke-width="0.73"/>
+<text x="192" y="450" font-size="11.7" text-anchor="start" font-weight="400">Client RSA signature</text>
+<line x1="192" y1="455" x2="283" y2="455" stroke="#000000" stroke-width="1.22" stroke-dasharray="3 3"/>
+<text x="315" y="450" font-size="11.7" text-anchor="start" font-weight="400">Encrypt to server</text>
+<line x1="315" y1="455" x2="406" y2="455" stroke="#000000" stroke-width="1.22" stroke-dasharray="8.3 3.4 1.8 3.4"/>
+<rect x="700" y="298" width="294" height="160.2" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="988" y="311.502" font-size="13.15" text-anchor="end" font-weight="400">Verify client certificate and RSA protection</text>
+<text x="988" y="329.303" font-size="13.15" text-anchor="end" font-weight="400">Check HOPN, generation and nonce</text>
+<rect x="700" y="333.6" width="294" height="17.8" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="988" y="347.103" font-size="13.15" text-anchor="end" font-weight="400">Recompute request digest Q</text>
+<text x="988" y="364.902" font-size="13.15" text-anchor="end" font-weight="400">Reserve replay key RK and sync to disk</text>
+<rect x="700" y="369.2" width="294" height="17.8" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
+<text x="988" y="382.702" font-size="13.15" text-anchor="end" font-weight="400">Encapsulate HQC</text>
+<text x="988" y="400.502" font-size="13.15" text-anchor="end" font-weight="400">Generate X25519 key and derive shared secret</text>
+<rect x="700" y="404.8" width="294" height="17.8" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="988" y="418.303" font-size="13.15" text-anchor="end" font-weight="400">Derive MS and allocate the new SecurityToken</text>
+<text x="988" y="436.103" font-size="13.15" text-anchor="end" font-weight="400">Generate server nonce <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%">S</tspan></text>
+<rect x="700" y="440.4" width="294" height="17.8" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="988" y="453.902" font-size="13.15" text-anchor="end" font-weight="400">Derive TH and server confirmation MAC</text>
+<rect x="700" y="298" width="294" height="160.2" fill="none" stroke="#777777" stroke-width="0.73" stroke-dasharray="1.05 1.75"/>
+<line x1="164" y1="490" x2="690" y2="490" stroke="#000000" stroke-width="0.96"/>
+<line x1="831" y1="490" x2="844" y2="490" stroke="#000000" stroke-width="0.96"/>
+<path d="M 164,490 172.3,484.5 172.3,495.5 Z" fill="#000000"/>
+<text x="816" y="475" font-size="13.6" text-anchor="end" font-weight="700">OpenSecureChannel Response</text>
+<rect x="690" y="482" width="126" height="127.2" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="810" y="497.203" font-size="13.15" text-anchor="end" font-weight="400">Message header</text>
+<line x1="690" y1="503.2" x2="816" y2="503.2" stroke="#777777" stroke-width="0.58"/>
+<text x="810" y="518.402" font-size="13.15" text-anchor="end" font-weight="400">Security header</text>
+<line x1="690" y1="524.4" x2="816" y2="524.4" stroke="#777777" stroke-width="0.58"/>
+<text x="810" y="539.602" font-size="13.15" text-anchor="end" font-weight="400">Sequence header</text>
+<line x1="690" y1="545.6" x2="816" y2="545.6" stroke="#777777" stroke-width="0.58"/>
+<text x="810" y="560.803" font-size="13.15" text-anchor="end" font-weight="400">Message body</text>
+<line x1="690" y1="566.8" x2="816" y2="566.8" stroke="#777777" stroke-width="0.58"/>
+<text x="810" y="582.002" font-size="13.15" text-anchor="end" font-weight="400">Padding</text>
+<line x1="690" y1="588" x2="816" y2="588" stroke="#777777" stroke-width="0.58"/>
+<text x="810" y="603.202" font-size="13.15" text-anchor="end" font-weight="400">RSA signature</text>
+<rect x="690" y="482" width="126" height="127.2" fill="none" stroke="#777777" stroke-width="0.73"/>
+<line x1="821.2" y1="482.6" x2="821.2" y2="587.5" stroke="#000000" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="827.3" y1="524.9" x2="827.3" y2="608.7" stroke="#000000" stroke-width="1.25" stroke-dasharray="8.3 3.4 1.8 3.4"/>
+<line x1="668" y1="556.2" x2="690" y2="556.2" stroke="#777777" stroke-width="0.72"/>
+<rect x="513" y="505.9" width="155" height="122.5" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="662" y="519.235" font-size="13.1" text-anchor="end" font-weight="400">SecurityToken</text>
+<text x="662" y="536.735" font-size="13.1" text-anchor="end" font-weight="400">serverNonce (HOPN)</text>
+<line x1="513" y1="540.9" x2="668" y2="540.9" stroke="#777777" stroke-width="0.58"/>
+<text x="653" y="554.235" font-size="13.1" text-anchor="end" font-weight="400">Header (g) and <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%">S</tspan></text>
+<rect x="513" y="558.4" width="155" height="17.5" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
+<text x="653" y="571.735" font-size="13.1" text-anchor="end" font-weight="400">HQC ciphertext</text>
+<text x="653" y="589.235" font-size="13.1" text-anchor="end" font-weight="400">X25519 public key</text>
+<rect x="513" y="593.4" width="155" height="17.5" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="653" y="606.735" font-size="13.1" text-anchor="end" font-weight="400">Request digest Q</text>
+<rect x="513" y="610.9" width="155" height="17.5" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="653" y="624.235" font-size="13.1" text-anchor="end" font-weight="400">Confirmation MAC</text>
+<rect x="513" y="505.9" width="155" height="122.5" fill="none" stroke="#777777" stroke-width="0.73"/>
+<text x="592" y="646" font-size="11.7" text-anchor="start" font-weight="400">Encrypt to client</text>
+<line x1="592" y1="651" x2="683" y2="651" stroke="#000000" stroke-width="1.22" stroke-dasharray="8.3 3.4 1.8 3.4"/>
+<text x="715" y="646" font-size="11.7" text-anchor="start" font-weight="400">Server RSA signature</text>
+<line x1="715" y1="651" x2="806" y2="651" stroke="#000000" stroke-width="1.22" stroke-dasharray="3 3"/>
+<rect x="6" y="506" width="277" height="152.1" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="12" y="519.035" font-size="13.1" text-anchor="start" font-weight="400">Verify RSA protection</text>
+<text x="12" y="535.935" font-size="13.1" text-anchor="start" font-weight="400">Match and consume pending RequestId</text>
+<text x="12" y="552.835" font-size="13.1" text-anchor="start" font-weight="400">Check status, ChannelId and TokenId</text>
+<rect x="6" y="556.7" width="277" height="16.9" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="12" y="569.735" font-size="13.1" text-anchor="start" font-weight="400">Parse HOPN; verify generation and Q</text>
+<rect x="6" y="573.6" width="277" height="16.9" fill="#ffeeaa" stroke="none" stroke-width="0.8"/>
+<text x="12" y="586.635" font-size="13.1" text-anchor="start" font-weight="400">Decapsulate HQC</text>
+<text x="12" y="603.535" font-size="13.1" text-anchor="start" font-weight="400">Derive X25519 shared secret</text>
+<rect x="6" y="607.4" width="277" height="16.9" fill="#e3dedb" stroke="none" stroke-width="0.8"/>
+<text x="12" y="620.435" font-size="13.1" text-anchor="start" font-weight="400">Derive MS and TH; verify server MAC</text>
+<text x="12" y="637.335" font-size="13.1" text-anchor="start" font-weight="400">Reject reused nonce; install new c2s keys</text>
+<text x="12" y="654.235" font-size="13.1" text-anchor="start" font-weight="400">Enter OPEN</text>
+<rect x="6" y="506" width="277" height="152.1" fill="none" stroke="#777777" stroke-width="0.73" stroke-dasharray="1.05 1.75"/>
+<line x1="164" y1="712" x2="844" y2="712" stroke="#000000" stroke-width="0.96"/>
+<path d="M 844,712 835.7,706.5 835.7,717.5 Z" fill="#000000"/>
+<text x="189" y="703" font-size="13.6" text-anchor="start" font-weight="700">First c2s MSG with the new TokenId</text>
+<rect x="690" y="723" width="304" height="39.6" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="988" y="737.59" font-size="13.4" text-anchor="end" font-weight="400">Install new c2s and s2c keys</text>
+<text x="988" y="757.39" font-size="13.4" text-anchor="end" font-weight="400">Verify MSG and confirm the client</text>
+<rect x="690" y="723" width="304" height="39.6" fill="none" stroke="#777777" stroke-width="0.73" stroke-dasharray="1.05 1.75"/>
+<line x1="844" y1="790" x2="164" y2="790" stroke="#000000" stroke-width="0.96"/>
+<path d="M 164,790 172.3,784.5 172.3,795.5 Z" fill="#000000"/>
+<text x="818" y="781" font-size="13.6" text-anchor="end" font-weight="700">First s2c MSG with the new TokenId</text>
+<rect x="6" y="803" width="261" height="39.6" fill="#ffffff" stroke="none" stroke-width="0.8"/>
+<text x="12" y="817.59" font-size="13.4" text-anchor="start" font-weight="400">Install new s2c keys</text>
+<text x="12" y="837.39" font-size="13.4" text-anchor="start" font-weight="400">Verify MSG and confirm the server</text>
+<rect x="6" y="803" width="261" height="39.6" fill="none" stroke="#777777" stroke-width="0.73" stroke-dasharray="1.05 1.75"/>
+</g>
+</svg>

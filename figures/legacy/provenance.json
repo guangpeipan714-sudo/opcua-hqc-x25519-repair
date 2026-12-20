@@ -1,0 +1,152 @@
+{
+  "library_sha256": "08c3bd67d0a6ee3dd65303e1e61432a68c623b741aea10968ecef11e42d6d78c",
+  "archived_input_manifest": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/qa/inputs.json",
+  "archived_input_manifest_sha256": "de1d7eae6ca2559b98d2a7e72813a33d2438f8bbd47afeab0c9b6d49af145173",
+  "archived_plot_inputs": {
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/manifests/hardened_build.json": "ee4189d8b862dfa4d408d2bedaa9206898e4274b8c81f8f41a326c6b550b30d0",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/analysis/20261119T070716807106Z/summary.csv": "71d808013d46c03a9d95df4313490f6f18b8cffb8f80e3f03a04b279d32caf6a",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/analysis/20261119T070716807106Z/validation.json": "17a11d5504117ce3d13d6706ecb2bc439fef4a5d7c0e80ad5a5396b1bfab0978",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/parameters.json": "5a4085e301ccf4f51bc569ebe72c81a3fd9b2288a41629d5dfbfc05126fcbd64",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/summary.csv": "9a55e7079587b39f454753da6791d29f757cb587610b1e6784fbffd020fd96cc",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/validation.json": "2425667bb7e8b07a1f48e76c784bf4ce90233eb06a3f4b26d992e41c0cbef3d1",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/comparison_evidence.json": "c2df207e9398a5350cbc5b8a8a756c5cb43f8806f109cdf5f6c43385266c4d34",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/renewal_samples.csv": "9b87a03968734c57b70ec270deef782cf06df171b0d9cc269451713f8969fda5",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/paper_four_policy_20261120T031116746330Z/analysis/20261120T033220834672Z/stability_samples.csv": "e8b951a73faf87cda02dfd37780b8c63c792618e6bcc5f21132ce4847b4bd1fd",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/raw_data/micro/operations/attempt001/client.stdout": "457daaf9f57a9602805ff2cd9ee941af74f510c7c06808f0a8d4a9bf8ccf4c8d",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/raw_data/micro/operations/attempt001/symmetric.stdout": "0bb0a03a91c788380b0e0fbe3a53d34490fb35ebcdd74e57125c8597dc1e0fa9",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/raw_data/micro/operations/attempt001/client.execution.json": "5d0fda8911709c141819ce10334dfa9c25ed131042955eaac3d12c812a2d8e31",
+    "performance_revision_final_repair_hardened_20261118/campaign_20261119/experiments/raw_data/micro/operations/attempt001/symmetric.execution.json": "157a766a6c574db0adf49ed214b8264a9f305a3c82d6340d22fe9424b35f8d25"
+  },
+  "files": [
+    {
+      "artifact": "figures/legacy/svg/Fig01_conventional_opcua_handshake.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig01_conventional_opcua_handshake.svg",
+      "sha256": "f4370b97ea155dbb315e4db51dd28ba545557c8aef85f5df0afffb963e25e534"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig02_repair_handshake.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig02_repair_handshake.svg",
+      "sha256": "f877f8a444e1b66d243efc42a3a3eb5f83ee2e6a87900fc15fb0977f5152e667"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig03_repair_symbolic_model.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig03_repair_symbolic_model.svg",
+      "sha256": "bb73381a1518cbc7ef910e8610360f0042a4908fb5e2da2d11d7e5ac9cc402ea"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig04_end_to_end.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig04_end_to_end.svg",
+      "sha256": "b61bcd6a8d6547075cf8c3bcea24c95e46ffbe7bccad4ed266ef19723c991c9f"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig05_channel_establishment.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig05_channel_establishment.svg",
+      "sha256": "f5ed0682e6946c13cd2ca63a705135c2e184a4cc59e0551ac306f04d3035a9bf"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig06_microbenchmark.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig06_microbenchmark.svg",
+      "sha256": "0b053804fdbf7405c852951a2fc85698c8b98e891acb12f313b0abbed1204e51"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig07_payload_latency.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig07_payload_latency.svg",
+      "sha256": "77b3ce21c403328f09a76daa2e4fe6c680a71291f2752e4b882a6337e7735cdc"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig08_payload_throughput.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig08_payload_throughput.svg",
+      "sha256": "25f4728c685bffd73728abe8a9ca07d5fc5a204c3d7397373263561bcdbdbccb"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig09_concurrency.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig09_concurrency.svg",
+      "sha256": "263e25b7f85550da9ace3cba6586e59a86c428089b088ea208a31b4dc0f53759"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig10_renewal_distribution.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig10_renewal_distribution.svg",
+      "sha256": "f0bd8fca229908dfbd565745a6ce35250dc52139bc440291dbbcede25ccfd3e4"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig11_automatic_renewal.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig11_automatic_renewal.svg",
+      "sha256": "e9be3d5862d965da3780564b22d579bb041160dbe79a7fc89cb69043829399f3"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig12_opn_wire.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig12_opn_wire.svg",
+      "sha256": "b343c38a66abad01a68677184de1b3bd353b701d5ca71d3c1c2e34baef591fd4"
+    },
+    {
+      "artifact": "figures/legacy/svg/Fig13_cpu_memory.svg",
+      "source": "论文与投稿/中文稿与图件/论文图源文件_流程图重绘版/SVG/Fig13_cpu_memory.svg",
+      "sha256": "7f7ac941d28a73ed05c96fa6d00bf4487dc60f01e6d11cc505afbfdcde96366e"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig04_end_to_end.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig04_end_to_end.csv",
+      "sha256": "7fbebbf422be6e42e2702c429bf1af38ffb021a51f5cbb4b4d06b870460a067c"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig05_channel_establishment.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig05_channel_establishment.csv",
+      "sha256": "233003f360e46c5678a64ef69bb6405541381479f772b0317523bdb5d27f1ed9"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig06_microbenchmark.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig06_microbenchmark.csv",
+      "sha256": "1c681f8f772c04841a9ddbc3d55ea30da70373fe1f9fb589be7cb73b36e7a6fc"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig07_payload_latency.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig07_payload_latency.csv",
+      "sha256": "ae7e1e9727a77cc4f658a03750455072f297d73d3c01e77815c94445d0e329ad"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig08_payload_throughput.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig08_payload_throughput.csv",
+      "sha256": "45c46d941ee776a02245ad057cf147387814ce8ddde09bd3a15760b7001d92c6"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig09_concurrency.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig09_concurrency.csv",
+      "sha256": "246af21c262e6f249d873d4193d9be0e7c10f0e519067c7b0439df228dc41b39"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig10_renewal_distribution.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig10_renewal_distribution.csv",
+      "sha256": "9b87a03968734c57b70ec270deef782cf06df171b0d9cc269451713f8969fda5"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig11_automatic_renewal.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig11_automatic_renewal.csv",
+      "sha256": "e8b951a73faf87cda02dfd37780b8c63c792618e6bcc5f21132ce4847b4bd1fd"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig12_opn_wire.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig12_opn_wire.csv",
+      "sha256": "0c915371db9bea433aaa81d3a327697849506feb1ca148ad740f30f4ea32e855"
+    },
+    {
+      "artifact": "figures/legacy/data/Fig13_cpu_memory.csv",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图数据/Fig13_cpu_memory.csv",
+      "sha256": "2ed05637223d8abbe3b8c8cfae71717659dcaa1a80d81d6415adfa1efb7f61f9"
+    },
+    {
+      "artifact": "figures/legacy/draw_protocol_figures.py",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图代码/draw_protocol_figures.py",
+      "sha256": "0e75fe84b0686011faa39539644af72f92ad1fd8233227918d554e5b983ebd7d"
+    },
+    {
+      "artifact": "figures/legacy/plot_policy_comparison_hardened.py",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图代码/plot_policy_comparison_hardened.py",
+      "sha256": "925485d3f2ebccc641c930d395f46bf79c1c713407c28d8740bd6aabafbeab7e"
+    },
+    {
+      "artifact": "figures/legacy/audit_panel_alignment.py",
+      "source": "论文与投稿/审稿与修订记录/审稿意见与图件资料_20261127/图件配套资料/绘图代码/audit_panel_alignment.py",
+      "sha256": "43958e6b49d897f326ff64e73cbed0bf057e17c06533b5b57d3dededf8111e76"
+    }
+  ]
+}

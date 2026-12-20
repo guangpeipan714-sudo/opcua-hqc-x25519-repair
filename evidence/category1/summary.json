@@ -1,0 +1,198 @@
+{
+  "replicate_blocks": 15,
+  "warmup_blocks": 2,
+  "order_seed": 20261215,
+  "endpoint": "opc.tcp://127.0.0.1:15973",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+  "logical_cpus": 32,
+  "cpufreq_visible": false,
+  "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "liboqs_git_revision": "fd44469daeffe6b28f031f54f9bb66cbae69a572",
+  "liboqs_archive_sha256": "204cb72d374ded64999a85ece8020bd70260edf76caa9650d568d084024f8da5",
+  "variant_library_sha256": {
+    "HQC-1": "651beb4e89401d06ac08cca782e1cbbc1cf2cab8b4138e5bb2b53e617131d5a3",
+    "ML-KEM-512": "1f96f7c37979ebc7bf239f68fd64785d27722babf0d6c641e7a5ea1efee2c6e8"
+  },
+  "sample_sha256": "892bcfff550d596ca98171e4423ea39406ae75ec95900d862cf4fe93ab6dfee5",
+  "summary": {
+    "HQC-1": {
+      "issue_request_bytes": {
+        "mean": 4301,
+        "median": 4301,
+        "min": 4301,
+        "max": 4301
+      },
+      "issue_response_bytes": {
+        "mean": 6884,
+        "median": 6884,
+        "min": 6884,
+        "max": 6884
+      },
+      "renew_request_bytes": {
+        "mean": 4301,
+        "median": 4301,
+        "min": 4301,
+        "max": 4301
+      },
+      "renew_response_bytes": {
+        "mean": 6884,
+        "median": 6884,
+        "min": 6884,
+        "max": 6884
+      },
+      "channel_open_ms": {
+        "mean": 16.065212066666668,
+        "median": 16.150017,
+        "min": 15.152962,
+        "max": 16.883204
+      },
+      "session_activation_ms": {
+        "mean": 1.7807795333333334,
+        "median": 1.731835,
+        "min": 1.37154,
+        "max": 2.519736
+      },
+      "full_connect_ms": {
+        "mean": 17.848416933333333,
+        "median": 17.910724,
+        "min": 16.958483,
+        "max": 18.76582
+      },
+      "renew_ms": {
+        "mean": 13.562598733333333,
+        "median": 13.601625,
+        "min": 12.894186,
+        "max": 14.016165
+      },
+      "first_post_renew_read_us": {
+        "mean": 188.036,
+        "median": 168.319,
+        "min": 153.852,
+        "max": 261.176
+      }
+    },
+    "ML-KEM-512": {
+      "issue_request_bytes": {
+        "mean": 2511,
+        "median": 2511,
+        "min": 2511,
+        "max": 2511
+      },
+      "issue_response_bytes": {
+        "mean": 2534,
+        "median": 2534,
+        "min": 2534,
+        "max": 2534
+      },
+      "renew_request_bytes": {
+        "mean": 2511,
+        "median": 2511,
+        "min": 2511,
+        "max": 2511
+      },
+      "renew_response_bytes": {
+        "mean": 2534,
+        "median": 2534,
+        "min": 2534,
+        "max": 2534
+      },
+      "channel_open_ms": {
+        "mean": 6.5205872000000005,
+        "median": 6.471172,
+        "min": 5.939635,
+        "max": 7.272967
+      },
+      "session_activation_ms": {
+        "mean": 1.5969323333333334,
+        "median": 1.640941,
+        "min": 1.288413,
+        "max": 2.02997
+      },
+      "full_connect_ms": {
+        "mean": 8.119742866666666,
+        "median": 8.106553,
+        "min": 7.276608,
+        "max": 9.13717
+      },
+      "renew_ms": {
+        "mean": 3.899662333333333,
+        "median": 3.898041,
+        "min": 3.336484,
+        "max": 4.712934
+      },
+      "first_post_renew_read_us": {
+        "mean": 183.36013333333332,
+        "median": 181.384,
+        "min": 123.584,
+        "max": 244.604
+      }
+    }
+  },
+  "paired_hqc_minus_mlkem": {
+    "issue_request_bytes": {
+      "mean": 1790,
+      "pointwise_95_ci": [
+        1790.0,
+        1790.0
+      ]
+    },
+    "issue_response_bytes": {
+      "mean": 4350,
+      "pointwise_95_ci": [
+        4350.0,
+        4350.0
+      ]
+    },
+    "renew_request_bytes": {
+      "mean": 1790,
+      "pointwise_95_ci": [
+        1790.0,
+        1790.0
+      ]
+    },
+    "renew_response_bytes": {
+      "mean": 4350,
+      "pointwise_95_ci": [
+        4350.0,
+        4350.0
+      ]
+    },
+    "channel_open_ms": {
+      "mean": 9.544624866666666,
+      "pointwise_95_ci": [
+        9.21825199700702,
+        9.870997736326313
+      ]
+    },
+    "session_activation_ms": {
+      "mean": 0.1838472,
+      "pointwise_95_ci": [
+        -0.004757880421007915,
+        0.37245228042100786
+      ]
+    },
+    "full_connect_ms": {
+      "mean": 9.728674066666667,
+      "pointwise_95_ci": [
+        9.434238541208465,
+        10.023109592124868
+      ]
+    },
+    "renew_ms": {
+      "mean": 9.6629364,
+      "pointwise_95_ci": [
+        9.291255826882514,
+        10.034616973117485
+      ]
+    },
+    "first_post_renew_read_us": {
+      "mean": 4.675866666666669,
+      "pointwise_95_ci": [
+        -16.95870573656495,
+        26.310439069898287
+      ]
+    }
+  }
+}

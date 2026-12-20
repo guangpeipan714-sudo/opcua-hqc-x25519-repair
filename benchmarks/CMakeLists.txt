@@ -46,7 +46,8 @@ target_compile_definitions(benchmark_client PRIVATE
     SERVER_CERT_PATH="${BENCHMARK_CERT_DIR}/server_cert.der"
 )
 
-foreach(target IN ITEMS payload_sweep_client renewal_benchmark_client stability_client)
+foreach(target IN ITEMS payload_sweep_client concurrency_client
+                        renewal_benchmark_client stability_client handshake_wire_client)
     add_executable(${target} ${target}.c)
     target_link_libraries(${target} PRIVATE benchmark_common)
 endforeach()
@@ -63,7 +64,8 @@ endforeach()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     foreach(target IN ITEMS benchmark_common benchmark_server benchmark_client
-                           payload_sweep_client renewal_benchmark_client stability_client)
+                          payload_sweep_client concurrency_client renewal_benchmark_client
+                          stability_client handshake_wire_client)
         target_compile_options(${target} PRIVATE -O2 -Wall -Wextra -Wpedantic)
     endforeach()
 endif()

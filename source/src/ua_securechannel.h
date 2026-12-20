@@ -165,6 +165,25 @@ struct UA_SecureChannel {
                                       const UA_AsymmetricAlgorithmSecurityHeader *asymHeader);
 };
 
+static UA_INLINE UA_Boolean
+UA_SecureChannel_isValidSecurityMode(UA_MessageSecurityMode mode) {
+    return mode == UA_MESSAGESECURITYMODE_NONE ||
+           mode == UA_MESSAGESECURITYMODE_SIGN ||
+           mode == UA_MESSAGESECURITYMODE_SIGNANDENCRYPT;
+}
+
+static UA_INLINE UA_Boolean
+UA_SecureChannel_isValidReceiveSecurityMode(UA_MessageSecurityMode mode,
+                                            UA_SecureChannelState state,
+                                            UA_MessageType messageType) {
+    /* The server learns the mode from the first OPN after asymmetric
+     * decryption and signature verification. */
+    return UA_SecureChannel_isValidSecurityMode(mode) ||
+           (mode == UA_MESSAGESECURITYMODE_INVALID &&
+            state == UA_SECURECHANNELSTATE_ACK_SENT &&
+            messageType == UA_MESSAGETYPE_OPN);
+}
+
 void UA_SecureChannel_init(UA_SecureChannel *channel);
 
 /* Trigger the shutdown */
