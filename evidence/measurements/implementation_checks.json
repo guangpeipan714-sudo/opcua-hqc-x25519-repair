@@ -1,0 +1,223 @@
+{
+  "initial_loopback": {
+    "primary_opn": {
+      "Basic": 100,
+      "Repair": 100
+    },
+    "primary_lifecycle": {
+      "Basic": 50,
+      "Repair": 50
+    }
+  },
+  "initial_message_checks": {
+    "lifecycle_captures": 100,
+    "msg_chunks": 1400,
+    "matched_pattern_occurrences": 0,
+    "result": "PASS"
+  },
+  "followup_target_opn_uri_matches": {
+    "Basic": {
+      "c2s": 100,
+      "s2c": 100
+    },
+    "AES-128": {
+      "c2s": 100,
+      "s2c": 100
+    },
+    "AES-256": {
+      "c2s": 100,
+      "s2c": 100
+    },
+    "Repair": {
+      "c2s": 100,
+      "s2c": 100
+    }
+  },
+  "certificate_controls": [
+    {
+      "policy": "Repair",
+      "certificate_condition": "trusted",
+      "sdk_status": "Good",
+      "status": "PASS"
+    },
+    {
+      "policy": "Repair",
+      "certificate_condition": "client_rejects_untrusted_server",
+      "sdk_status": "BadCertificateUntrusted",
+      "status": "PASS"
+    },
+    {
+      "policy": "Repair",
+      "certificate_condition": "server_rejects_untrusted_client",
+      "sdk_status": "BadSecurityChecksFailed",
+      "status": "PASS"
+    },
+    {
+      "policy": "Repair",
+      "certificate_condition": "application_uri_mismatch",
+      "sdk_status": "BadCertificateUriInvalid",
+      "status": "PASS"
+    },
+    {
+      "policy": "Basic",
+      "certificate_condition": "trusted",
+      "sdk_status": "Good",
+      "status": "PASS"
+    },
+    {
+      "policy": "Basic",
+      "certificate_condition": "client_rejects_untrusted_server",
+      "sdk_status": "BadCertificateUntrusted",
+      "status": "PASS"
+    },
+    {
+      "policy": "Basic",
+      "certificate_condition": "server_rejects_untrusted_client",
+      "sdk_status": "BadSecurityChecksFailed",
+      "status": "PASS"
+    },
+    {
+      "policy": "Basic",
+      "certificate_condition": "application_uri_mismatch",
+      "sdk_status": "BadCertificateUriInvalid",
+      "status": "PASS"
+    }
+  ],
+  "in_process_and_offline": {
+    "positive_api": {
+      "check_count": 146,
+      "passed_checks": 146
+    },
+    "token_state_policy_none": {
+      "cases": 17,
+      "passed": 17,
+      "result": "PASS"
+    },
+    "generation_boundary": {
+      "checks": 17,
+      "failures": 0
+    },
+    "x25519_control": {
+      "case": "zero_x25519_shared_secret_rejected",
+      "status": "PASS"
+    },
+    "key_block_comparisons": {
+      "total": 9,
+      "passed": 9,
+      "result": "PASS"
+    }
+  },
+  "bounded_storage": {
+    "storage_api_suite": {
+      "total": 10,
+      "passed": 10,
+      "status": "PASS"
+    },
+    "fsync_fixture": {
+      "initial": "0x00000000",
+      "actual": "0x80040000",
+      "previous_status": "0x80130000",
+      "status": "PASS"
+    },
+    "post_commit_process_exit": {
+      "first_reservation": "0x00000000",
+      "duplicate_after_kill": "0x80130000",
+      "new_key_control": "0x00000000",
+      "result": "PASS"
+    }
+  },
+  "clean_restart": {
+    "attempt": "retry02",
+    "status": "PASS",
+    "prior_valid_records_preserved": true,
+    "same_configuration_and_cache": true,
+    "lifecycles": [
+      {
+        "start": 1,
+        "read": "Good",
+        "clean_shutdown": true,
+        "records": 1
+      },
+      {
+        "start": 2,
+        "read": "Good",
+        "clean_shutdown": true,
+        "records": 2
+      }
+    ]
+  },
+  "indexed_restart": [
+    {
+      "server_start": 1,
+      "preexisting": 4095,
+      "after_issue_and_renew": 4097,
+      "original_bytes_preserved": true,
+      "channel_unchanged": true,
+      "token_switched": true,
+      "read": "Good"
+    },
+    {
+      "server_start": 2,
+      "preexisting": 4097,
+      "after_issue_and_renew": 4099,
+      "original_bytes_preserved": true,
+      "channel_unchanged": true,
+      "token_switched": true,
+      "read": "Good"
+    }
+  ],
+  "tcp_controls": [
+    {
+      "policy": "Basic",
+      "token_changed": true,
+      "connect_session": "Good",
+      "read": "Good",
+      "write": "Good",
+      "renew": "Good",
+      "post_renew_read": "Good",
+      "post_renew_write": "Good",
+      "result": "PASS"
+    },
+    {
+      "policy": "Repair",
+      "token_changed": true,
+      "connect_session": "Good",
+      "read": "Good",
+      "write": "Good",
+      "renew": "Good",
+      "post_renew_read": "Good",
+      "post_renew_write": "Good",
+      "result": "PASS"
+    }
+  ],
+  "repair_tcp_faults": {
+    "attempt": "retry01",
+    "client_timeout_ms": 2000,
+    "observations": [
+      {
+        "case": "disconnect_during_read",
+        "baseline_read": "Good",
+        "stage": "read_result",
+        "observed": "BadSecureChannelClosed",
+        "fresh_connection_read": "Good",
+        "result": "PASS"
+      },
+      {
+        "case": "delay_read_4s",
+        "baseline_read": "Good",
+        "stage": "read_result",
+        "observed": "BadTimeout",
+        "fresh_connection_read": "Good",
+        "result": "PASS"
+      },
+      {
+        "case": "disconnect_during_renew",
+        "baseline_read": "Good",
+        "stage": "renew_iterate",
+        "observed": "BadNotConnected",
+        "fresh_connection_read": "Good",
+        "result": "PASS"
+      }
+    ]
+  }
+}

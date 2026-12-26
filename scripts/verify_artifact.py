@@ -62,7 +62,8 @@ def main() -> None:
         sys.exit("Use Python 3.11 or later with assertions enabled.")
     check_files()
     check_models()
-    for script in ("verify_pairs.py", "verify_measurements.py"):
+    for script in ("verify_pairs.py", "verify_measurements.py",
+                   "verify_read_stats.py", "verify_tables.py"):
         subprocess.run([sys.executable, "-E", "-B", str(ROOT / "evidence" / script)],
                        cwd=ROOT, check=True)
     print("All offline checks passed.")

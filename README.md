@@ -10,24 +10,32 @@ Run from the repository root with Python 3.11 or later and assertions enabled. T
 python3 -B scripts/verify_artifact.py
 ```
 
-This checks file hashes, pairs each model with its recorded output and runs both statistical checks. It reads the existing solver logs without rerunning ProVerif. To inspect the two analyses separately, run the following commands.
+This checks file hashes, pairs each model with its recorded output and runs four analyses. It reads the existing solver logs without rerunning ProVerif. You can also run the analyses individually.
 
 ```sh
 python3 -B evidence/verify_pairs.py
 python3 -B evidence/verify_measurements.py
+python3 -B evidence/verify_read_stats.py
+python3 -B evidence/verify_tables.py
 ```
 
-The first comparison used 15 pairs. The second used all 24 orders of four configurations. HQC-128 renewals took an average of 9.663 ms and 9.835 ms longer than ML-KEM-512 in the respective batches. Only ML-KEM-512 targets the same security category. In the two hour-long runs, reads spanning a token switch contributed 0.283 and 0.287 ms per read to the overall mean difference. Both runs sampled Basic first on the same loopback host.
+The first two scripts cover the 15-pair experiment, the 24 orders of four KEM configurations and the two hour-long runs. Explicit renewal with HQC-128 took an average of 9.663 ms and 9.835 ms longer than with ML-KEM-512 in the two KEM batches. Only ML-KEM-512 targets the same security category as HQC-128.
+
+The third script checks the paired steady Read means, Holm-adjusted p values and Read percentiles. The hour-long runs sampled Basic first and Repair second on one loopback host. Reads spanning a token switch contributed 0.283 and 0.287 ms per Read to the overall mean differences of 0.133 and 0.135 ms. The fourth script checks Tables 6, 7 and 13 and the client resource means in Section 6.4.
 
 | Paper result | Where to look |
 | --- | --- |
 | Protocol and token handling | [Implementation](source/), [source and model mapping](formal/SOURCE_MODEL_REVIEW.md) |
 | Table 4 and Appendix C | [17 queries and solver logs](evidence/replicated/), [conditional Q08 check](evidence/composition/), [solver instructions](formal/) |
-| Tables 8 and 9 | [15 pairs](evidence/category1/), [96 observations](evidence/parameter_sweep/) |
+| Tables 6 and 7 | [Opening traffic](evidence/measurements/opn.csv), [initial connection timings](evidence/measurements/initial_connection.csv) |
+| Tables 8 and 9 and Section 6.3 | [15 pairs](evidence/category1/), [96 observations](evidence/parameter_sweep/), [separate ML-KEM-768 pilot](evidence/measurements/pilot_768.csv) |
+| Section 6.4 | [40 steady Read means](evidence/plotdata/section_6_4_steady_read.csv), [client resources](evidence/measurements/client_resources.csv) |
+| Tables 10 and 11 | [Implementation test summaries](evidence/measurements/implementation_checks.json), [test conditions and retries](evidence/measurements/README.md) |
 | Table 12 and Equation (6) | [Paired reads from both runs](evidence/figures/data/onehour.csv) |
+| Table 13 | [Process samples from the first hour-long run](evidence/measurements/onehour_resources.csv), [calculation rules](evidence/measurements/README.md) |
 | Key derivation | [Offline test inputs](evidence/kdf_check.py), [nine recorded comparisons](evidence/kdf_check.json) |
 | Storage checks | [Separate indexed extension](extensions/indexed_replay/), [recorded checks](evidence/indexed/) |
-| Figures 1–13 | [Figure index and editable sources](figures/), [plot inputs](evidence/plotdata/) |
+| Figures 1–12 | [Figure index and editable sources](figures/), [plot inputs](evidence/plotdata/) |
 
 ## Build and run on Linux or WSL
 
